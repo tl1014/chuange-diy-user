@@ -8,6 +8,7 @@ import {
   diyType,
   exportBoardDesignImage,
   findInsertionAngle,
+  normalizeAngle,
   positionFromAngle,
   productLengthMm
 } from './utils/braceletGeometry'
@@ -497,10 +498,16 @@ export default function App() {
   }
 
   function buildDesignItems() {
-    return selected.map(p => ({
-      productId: p.id,
-      flipped: !!p.flipped
-    }))
+    return selected
+        .map((product, index) => ({
+          product,
+          orderAngle: normalizeAngle((positions[index]?.angle ?? -Math.PI / 2) + Math.PI / 2)
+        }))
+        .sort((a, b) => a.orderAngle - b.orderAngle)
+        .map(({ product }) => ({
+          productId: product.id,
+          flipped: !!product.flipped
+        }))
   }
 
   function handleLoadDesignToBoard(design) {
