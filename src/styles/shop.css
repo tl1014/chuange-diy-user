@@ -720,9 +720,10 @@ main {
     bottom: 0;
     z-index: 5;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px 12px;
     margin-top: 16px;
     padding: 12px 4px 8px;
     color: var(--text-muted);
@@ -733,21 +734,48 @@ main {
 
 .pagination-actions {
     display: flex;
-    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
 }
 
 .pagination-actions button {
     border: 1px solid var(--border-warm);
     border-radius: 8px;
-    padding: 7px 12px;
+    padding: 6px 10px;
     color: var(--walnut-mid);
     background: var(--bg-surface);
     font-size: 12px;
+    transition: background 0.16s, border-color 0.16s, color 0.16s;
+}
+
+.pagination-actions button:hover:not(:disabled) {
+    border-color: var(--walnut-light);
+    background: var(--bg-card);
+}
+
+.pagination-actions button.page-num {
+    min-width: 30px;
+    padding: 6px 8px;
+    text-align: center;
+}
+
+.pagination-actions button.page-num.active {
+    background: var(--walnut-mid);
+    border-color: var(--walnut-mid);
+    color: #fff;
+    font-weight: 600;
 }
 
 .pagination-actions button:disabled {
     opacity: 0.4;
     cursor: not-allowed;
+}
+
+.pagination-ellipsis {
+    padding: 0 4px;
+    color: var(--text-soft);
+    user-select: none;
 }
 
 /* 弹窗 */

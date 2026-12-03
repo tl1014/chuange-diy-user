@@ -2,12 +2,26 @@ import { useMemo, useRef, useState } from 'react'
 import { productSizeLabel } from '../utils/braceletGeometry'
 import { useI18n } from '../i18n/I18nContext'
 
-const CATALOG_PAGE_SIZE = 8
+function buildPageNumbers(currentPage, totalPages) {
+    if (totalPages <= 7) {
+        return Array.from({ length: totalPages }, (_, i) => i + 1)
+    }
+    if (currentPage <= 3) {
+        return [1, 2, 3, 4, 'ellipsis-right', totalPages]
+    }
+    if (currentPage >= totalPages - 2) {
+        return [1, 'ellipsis-left', totalPages - 3, totalPages - 2, totalPages - 1, totalPages]
+    }
+    return [1, 'ellipsis-left', currentPage - 1, currentPage, currentPage + 1, 'ellipsis-right', totalPages]
+}
 
 export default function ProductCatalog({
                                            categories,
                                            products,
                                            loading,
+                                           page,
+                                           totalElements,
+                                           totalPages,
                                            categoryId,
                                            activeMainCategory,
                                            keyword,
@@ -16,33 +30,22 @@ export default function ProductCatalog({
                                            onSelectSubCategory,
                                            onSelectAllSubCategories,
                                            onKeywordChange,
+                                           onPageChange,
                                            onClearFiveRecommendation,
                                            onAddProduct,
                                            onProductImageLoad
                                        }) {
     const { lang, t } = useI18n()
-    const [pageState, setPageState] = useState({ filterKey: '', page: 1 })
     const [failedImages, setFailedImages] = useState({})
     const resultsRef = useRef(null)
 
-    const filterKey = `${categoryId ?? 'all'}|${keyword}|${
-        (fiveRecommendation?.targetKeys || []).join(',')
-    }`
-    const catalogPage = pageState.filterKey === filterKey ? pageState.page : 1
-
-    const visibleProducts = useMemo(() => {
-        const keys = fiveRecommendation?.targetKeys || []
-        if (!keys.length) return products
-        return products.filter(p => keys.includes(p.elementType))
-    }, [products, fiveRecommendation])
-
-    const totalPages = Math.max(1, Math.ceil(visibleProducts.length / CATALOG_PAGE_SIZE))
-    const safePage = Math.min(catalogPage, totalPages)
-
-    const pagedProducts = useMemo(() => {
-        const start = (safePage - 1) * CATALOG_PAGE_SIZE
-        return visibleProducts.slice(start, start + CATALOG_PAGE_SIZE)
-    }, [visibleProducts, safePage])
+    const safeTotalPages = Math.max(1, Number(totalPages || 0))
+    const safePage = Math.min(Math.max(1, Number(page || 1)), safeTotalPages)
+    const displayTotal = Number(totalElements || 0)
+    const pageItems = useMemo(
+        () => buildPageNumbers(safePage, safeTotalPages),
+        [safePage, safeTotalPages]
+    )
 
     const mainCategories = useMemo(
         () =>
@@ -68,9 +71,9 @@ export default function ProductCatalog({
     }, [categories, activeMainCategory])
 
     function changePage(next) {
-        const target = Math.min(totalPages, Math.max(1, Number(next) || 1))
+        const target = Math.min(safeTotalPages, Math.max(1, Number(next) || 1))
         if (target === safePage) return
-        setPageState({ filterKey, page: target })
+        onPageChange?.(target)
         resultsRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
     }
 
@@ -91,7 +94,7 @@ export default function ProductCatalog({
                 </div>
 
                 <div className="catalog-count">
-                    <span>{t('catalog.count', { count: visibleProducts.length })}</span>
+                    <span>{t('catalog.count', { count: displayTotal })}</span>
                     {fiveRecommendation && (
                         <button
                             type="button"
@@ -177,7 +180,7 @@ export default function ProductCatalog({
 
                         {loading ? (
                             <div className="empty">{t('catalog.loading')}</div>
-                        ) : !visibleProducts.length ? (
+                        ) : !products.length ? (
                             <div className="empty">
                                 {fiveRecommendation
                                     ? t('catalog.emptyFiltered')
@@ -185,7 +188,7 @@ export default function ProductCatalog({
                             </div>
                         ) : (
                             <div className="products">
-                                {pagedProducts.map(product => {
+                                {products.map(product => {
                                     const isError = !!failedImages[product.id]
                                     const displayName =
                                         lang === 'en' && product.nameEn ? product.nameEn : product.name
@@ -248,29 +251,62 @@ export default function ProductCatalog({
                             </div>
                         )}
 
-                        {visibleProducts.length > CATALOG_PAGE_SIZE && (
+                        {safeTotalPages > 1 && (
                             <div className="catalog-pagination" aria-label={t('catalog.paginationAria')}>
                 <span>
                   {t('catalog.paginationInfo', {
-                      total: visibleProducts.length,
+                      total: displayTotal,
                       page: safePage,
-                      totalPages
+                      totalPages: safeTotalPages
                   })}
                 </span>
                                 <div className="pagination-actions">
                                     <button
                                         type="button"
-                                        disabled={safePage <= 1}
+                                        disabled={loading || safePage <= 1}
+                                        onClick={() => changePage(1)}
+                                    >
+                                        {t('common.firstPage')}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        disabled={loading || safePage <= 1}
                                         onClick={() => changePage(safePage - 1)}
                                     >
                                         {t('common.prevPage')}
                                     </button>
+                                    {pageItems.map(item =>
+                                        typeof item === 'number' ? (
+                                            <button
+                                                type="button"
+                                                key={item}
+                                                className={`page-num${item === safePage ? ' active' : ''}`}
+                                                aria-label={t('catalog.pageNumberAria', { page: item })}
+                                                aria-current={item === safePage ? 'page' : undefined}
+                                                disabled={loading}
+                                                onClick={() => changePage(item)}
+                                            >
+                                                {item}
+                                            </button>
+                                        ) : (
+                                            <span key={item} className="pagination-ellipsis" aria-hidden="true">
+                                                …
+                                            </span>
+                                        )
+                                    )}
                                     <button
                                         type="button"
-                                        disabled={safePage >= totalPages}
+                                        disabled={loading || safePage >= safeTotalPages}
                                         onClick={() => changePage(safePage + 1)}
                                     >
                                         {t('common.nextPage')}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        disabled={loading || safePage >= safeTotalPages}
+                                        onClick={() => changePage(safeTotalPages)}
+                                    >
+                                        {t('common.lastPage')}
                                     </button>
                                 </div>
                             </div>

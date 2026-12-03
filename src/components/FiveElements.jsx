@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import request from '../utils/request'
+import { API_ENDPOINTS } from '../config/api'
 import {
     ELEMENTS,
     buildRecommendationPayload,
@@ -37,13 +38,23 @@ export default function FiveElements({
     const [calculating, setCalculating] = useState(false)
     const [todayStr] = useState(() => formatLocalDateStr())
 
+    const targetElements = useMemo(() => getTargetElements(result), [result])
+    const targetKeysParam = useMemo(
+        () => targetElements.map(el => el.key).join(','),
+        [targetElements]
+    )
+
     useEffect(() => {
+        if (!result || !targetKeysParam) return
         let active = true
         request
-            .get('/api/products')
+            .get(API_ENDPOINTS.PRODUCTS, {
+                params: { elementTypes: targetKeysParam, page: 0, size: 12 }
+            })
             .then(res => {
                 if (!active) return
-                setProducts(Array.isArray(res.data) ? res.data : [])
+                const list = Array.isArray(res.data?.content) ? res.data.content : []
+                setProducts(list)
             })
             .catch(() => {
                 // 商品接口不可用时仍可正常排盘
@@ -51,7 +62,7 @@ export default function FiveElements({
         return () => {
             active = false
         }
-    }, [])
+    }, [result, targetKeysParam])
 
     useEffect(() => {
         if (!result) return
@@ -73,12 +84,7 @@ export default function FiveElements({
         })
     }, [result])
 
-    const targetElements = useMemo(() => getTargetElements(result), [result])
-
-    const recommendations = useMemo(() => {
-        const keys = targetElements.map(el => el.key)
-        return products.filter(p => keys.includes(p.elementType)).slice(0, 12)
-    }, [products, targetElements])
+    const recommendations = products.slice(0, 12)
 
     function handleCalculate() {
         setError('')

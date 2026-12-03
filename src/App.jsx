@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import request, { getErrorMessage } from './utils/request'
+import request, { clearToken, getErrorMessage, getToken } from './utils/request'
+import { API_ENDPOINTS } from './config/api'
 import {
   computeBoardMetrics,
   computeOrganizedPositions,
@@ -16,13 +17,21 @@ import ProductCatalog from './components/ProductCatalog'
 import SaveDesignModal from './components/SaveDesignModal'
 import CheckoutModal from './components/CheckoutModal'
 import FiveElements from './components/FiveElements'
+import AuthPage from './components/AuthPage'
 import './styles/shop.css'
+
+const CATALOG_PAGE_SIZE = 12
 
 export default function App() {
   const { lang, toggleLang, t } = useI18n()
   const [activePage, setActivePage] = useState('diy')
+  const [authMode, setAuthMode] = useState('login')
+  const [currentUser, setCurrentUser] = useState(null)
   const [categories, setCategories] = useState([])
   const [products, setProducts] = useState([])
+  const [page, setPage] = useState(0)
+  const [totalElements, setTotalElements] = useState(0)
+  const [totalPages, setTotalPages] = useState(0)
   const [categoryId, setCategoryId] = useState(null)
   const [activeMainCategory, setActiveMainCategory] = useState(null)
   const [keyword, setKeyword] = useState('')
@@ -44,6 +53,10 @@ export default function App() {
   const processingTransparentRef = useRef(new Set())
 
   const stateRef = useRef({
+    categoryId,
+    keyword,
+    page,
+    fiveRecommendation,
     selected,
     positions,
     wristCm,
@@ -54,6 +67,10 @@ export default function App() {
 
   useEffect(() => {
     stateRef.current = {
+      categoryId,
+      keyword,
+      page,
+      fiveRecommendation,
       selected,
       positions,
       wristCm,
@@ -61,26 +78,48 @@ export default function App() {
       transparentImages,
       t
     }
-  }, [selected, positions, wristCm, imageSizes, transparentImages, t])
+  }, [categoryId, keyword, page, fiveRecommendation, selected, positions, wristCm, imageSizes, transparentImages, t])
 
-  const loadProducts = useCallback(async ({ nextCategoryId = categoryId, nextKeyword = keyword } = {}) => {
+  const loadProducts = useCallback(async ({ nextCategoryId, nextKeyword, nextPage, nextElementTypes } = {}) => {
+    const resolvedCategoryId =
+        nextCategoryId === undefined ? stateRef.current.categoryId : nextCategoryId
+    const resolvedKeyword =
+        nextKeyword === undefined ? stateRef.current.keyword : nextKeyword
+    const resolvedPage =
+        nextPage === undefined ? stateRef.current.page : nextPage
+    const resolvedElementTypes =
+        nextElementTypes === undefined
+            ? (stateRef.current.fiveRecommendation?.targetKeys || [])
+            : nextElementTypes
+
     const currentRequest = ++requestIdRef.current
     setLoading(true)
 
-    const params = {}
-    if (nextCategoryId) params.categoryId = nextCategoryId
-    if (nextKeyword.trim()) params.keyword = nextKeyword.trim()
+    const params = {
+      page: resolvedPage,
+      size: CATALOG_PAGE_SIZE
+    }
+    if (resolvedCategoryId) params.categoryId = resolvedCategoryId
+    const trimmedKeyword = String(resolvedKeyword ?? '').trim()
+    if (trimmedKeyword) params.keyword = trimmedKeyword
+    if (Array.isArray(resolvedElementTypes) && resolvedElementTypes.length > 0) {
+      params.elementTypes = resolvedElementTypes.join(',')
+    }
 
     try {
-      const response = await request.get('/api/products', { params })
+      const response = await request.get(API_ENDPOINTS.PRODUCTS, { params })
       if (currentRequest !== requestIdRef.current) return
-      setProducts(Array.isArray(response.data) ? response.data : [])
+      const data = response.data || {}
+      setProducts(Array.isArray(data.content) ? data.content : [])
+      setPage(Number.isInteger(data.page) ? data.page : resolvedPage)
+      setTotalElements(Number(data.totalElements ?? 0))
+      setTotalPages(Number(data.totalPages ?? 0))
     } catch (error) {
       if (currentRequest !== requestIdRef.current) return
       const curT = stateRef.current.t
       setMessage(
           curT('messages.loadProductsFailed', {
-            err: getErrorMessage(error, curT('messages.requestFailed'))
+            err: getErrorMessage(error, curT('messages.requestFailed'), curT)
           })
       )
     } finally {
@@ -88,22 +127,22 @@ export default function App() {
         setLoading(false)
       }
     }
-  }, [categoryId, keyword])
+  }, [])
 
   useEffect(() => {
     let active = true
     ;(async () => {
       try {
-        const res = await request.get('/api/categories')
+        const res = await request.get(API_ENDPOINTS.CATEGORIES)
         if (!active) return
         setCategories(Array.isArray(res.data) ? res.data : [])
-        await loadProducts({ nextCategoryId: null, nextKeyword: '' })
+        await loadProducts({ nextCategoryId: null, nextKeyword: '', nextPage: 0, nextElementTypes: [] })
       } catch (error) {
         if (!active) return
         const curT = stateRef.current.t
         setMessage(
             curT('messages.loadInitFailed', {
-              err: getErrorMessage(error, curT('messages.backendHint'))
+              err: getErrorMessage(error, curT('messages.backendHint'), curT)
             })
         )
       }
@@ -115,6 +154,38 @@ export default function App() {
       requestIdRef.current += 1
     }
   }, [loadProducts])
+
+  useEffect(() => {
+    let active = true
+    if (getToken()) {
+      request
+          .get(API_ENDPOINTS.AUTH_ME)
+          .then(res => {
+            if (active && res.data) {
+              setCurrentUser(res.data)
+            }
+          })
+          .catch(() => {
+            if (active) {
+              clearToken()
+              setCurrentUser(null)
+            }
+          })
+    }
+
+    function handleUnauthorized() {
+      setCurrentUser(null)
+      setAuthMode('login')
+      setActivePage('auth')
+      setMessage(stateRef.current.t('messages.sessionExpired'))
+    }
+
+    window.addEventListener('auth:unauthorized', handleUnauthorized)
+    return () => {
+      active = false
+      window.removeEventListener('auth:unauthorized', handleUnauthorized)
+    }
+  }, [])
 
   useEffect(() => {
     function handleResize() {
@@ -137,27 +208,41 @@ export default function App() {
 
   function handleKeywordChange(nextKeyword) {
     setKeyword(nextKeyword)
+    setPage(0)
     clearTimeout(searchTimerRef.current)
     searchTimerRef.current = setTimeout(() => {
-      loadProducts({ nextCategoryId: categoryId, nextKeyword })
+      loadProducts({ nextCategoryId: stateRef.current.categoryId, nextKeyword, nextPage: 0 })
     }, 300)
   }
 
   async function handleSelectMainCategory(category) {
     const id = category ? category.id : null
+    clearTimeout(searchTimerRef.current)
     setActiveMainCategory(id)
     setCategoryId(id)
-    await loadProducts({ nextCategoryId: id, nextKeyword: keyword })
+    setPage(0)
+    await loadProducts({ nextCategoryId: id, nextKeyword: keyword, nextPage: 0 })
   }
 
   async function handleSelectSubCategory(category) {
+    clearTimeout(searchTimerRef.current)
     setCategoryId(category.id)
-    await loadProducts({ nextCategoryId: category.id, nextKeyword: keyword })
+    setPage(0)
+    await loadProducts({ nextCategoryId: category.id, nextKeyword: keyword, nextPage: 0 })
   }
 
   async function handleSelectAllSubCategories() {
+    clearTimeout(searchTimerRef.current)
     setCategoryId(activeMainCategory)
-    await loadProducts({ nextCategoryId: activeMainCategory, nextKeyword: keyword })
+    setPage(0)
+    await loadProducts({ nextCategoryId: activeMainCategory, nextKeyword: keyword, nextPage: 0 })
+  }
+
+  async function handlePageChange(nextPageOneBased) {
+    const nextPage = Math.max(0, Number(nextPageOneBased) - 1)
+    clearTimeout(searchTimerRef.current)
+    setPage(nextPage)
+    await loadProducts({ nextPage })
   }
 
   const handleProductImageLoad = useCallback(async (product, event) => {
@@ -415,8 +500,8 @@ export default function App() {
     try {
       setMessage(t('messages.uploadingImage'))
       const imageUrl = await uploadCurrentDesignImage()
-      const user = await request.post('/api/users', { name, phone }).then(r => r.data)
-      await request.post('/api/designs', {
+      const user = await request.post(API_ENDPOINTS.USERS, { name, phone }).then(r => r.data)
+      await request.post(API_ENDPOINTS.DESIGNS, {
         userId: user.id,
         title: t('messages.defaultDesignTitle'),
         wristCm,
@@ -426,7 +511,7 @@ export default function App() {
       setSaveOpen(false)
       setMessage(t('messages.saveSuccess'))
     } catch (e) {
-      setMessage(t('messages.saveFailed', { err: getErrorMessage(e, t('messages.requestFailed')) }))
+      setMessage(t('messages.saveFailed', { err: getErrorMessage(e, t('messages.requestFailed'), t) }))
     } finally {
       setSubmitting(false)
     }
@@ -438,7 +523,7 @@ export default function App() {
     try {
       const designImageUrl = await uploadCurrentDesignImage()
       const order = await request
-          .post('/api/orders', {
+          .post(API_ENDPOINTS.ORDERS, {
             ...checkoutData,
             items: buildGroupedItems(),
             wristCm,
@@ -454,7 +539,7 @@ export default function App() {
           })
       )
       if (ok) {
-        const paid = await request.post(`/api/orders/${order.id}/pay`).then(r => r.data)
+        const paid = await request.post(API_ENDPOINTS.ORDER_PAY(order.id)).then(r => r.data)
         setMessage(t('messages.orderPaid', { orderNo: paid.orderNo }))
         setCheckoutOpen(false)
         handleClear(false)
@@ -464,7 +549,7 @@ export default function App() {
         setCheckoutOpen(false)
       }
     } catch (e) {
-      setMessage(t('messages.orderFailed', { err: getErrorMessage(e, t('messages.requestFailed')) }))
+      setMessage(t('messages.orderFailed', { err: getErrorMessage(e, t('messages.requestFailed'), t) }))
     } finally {
       setSubmitting(false)
     }
@@ -514,6 +599,39 @@ export default function App() {
             >
               {t('common.navFive')}
             </button>
+            {currentUser ? (
+                <>
+                  <button
+                      type="button"
+                      className={activePage === 'auth' ? 'active' : ''}
+                      onClick={() => setActivePage('auth')}
+                  >
+                    {currentUser.name || currentUser.username}
+                  </button>
+                  <button
+                      type="button"
+                      onClick={() => {
+                        clearToken()
+                        setCurrentUser(null)
+                        setMessage(t('messages.logoutSuccess'))
+                        if (activePage === 'auth') setActivePage('diy')
+                      }}
+                  >
+                    {t('common.navLogout')}
+                  </button>
+                </>
+            ) : (
+                <button
+                    type="button"
+                    className={activePage === 'auth' ? 'active' : ''}
+                    onClick={() => {
+                      setAuthMode('login')
+                      setActivePage('auth')
+                    }}
+                >
+                  {t('common.navLogin')}
+                </button>
+            )}
             <button
                 type="button"
                 className="lang-toggle"
@@ -525,20 +643,57 @@ export default function App() {
           </nav>
         </header>
 
-        <section className="hero">
-          <span>{t('hero.eyebrow')}</span>
-          <h1>{t('hero.title')}</h1>
-          <p>{t('hero.subtitle')}</p>
-        </section>
+        {activePage !== 'auth' && (
+            <section className="hero">
+              <span>{t('hero.eyebrow')}</span>
+              <h1>{t('hero.title')}</h1>
+              <p>{t('hero.subtitle')}</p>
+            </section>
+        )}
 
-        {activePage === 'five' ? (
+        {activePage === 'auth' ? (
+            <AuthPage
+                key={authMode}
+                initialMode={authMode}
+                user={currentUser}
+                onAuthSuccess={(profile, action) => {
+                  setCurrentUser(profile)
+                  setActivePage('diy')
+                  setMessage(
+                      action === 'register'
+                          ? t('messages.registerSuccess', { name: profile?.name || profile?.username || '' })
+                          : t('messages.loginSuccess', { name: profile?.name || profile?.username || '' })
+                  )
+                }}
+                onLogout={() => {
+                  clearToken()
+                  setCurrentUser(null)
+                  setActivePage('diy')
+                  setMessage(t('messages.logoutSuccess'))
+                }}
+                onBackToDiy={() => setActivePage('diy')}
+            />
+        ) : activePage === 'five' ? (
             <FiveElements
                 onUseProduct={product => {
                   setActivePage('diy')
                   handleAddProduct(product)
                 }}
                 onRecommendationReady={payload => setFiveRecommendation(payload)}
-                onShowRecommendations={() => setActivePage('diy')}
+                onShowRecommendations={() => {
+                  clearTimeout(searchTimerRef.current)
+                  setCategoryId(null)
+                  setActiveMainCategory(null)
+                  setKeyword('')
+                  setPage(0)
+                  setActivePage('diy')
+                  loadProducts({
+                    nextCategoryId: null,
+                    nextKeyword: '',
+                    nextPage: 0,
+                    nextElementTypes: stateRef.current.fiveRecommendation?.targetKeys || []
+                  })
+                }}
             />
         ) : (
             <main>
@@ -546,6 +701,9 @@ export default function App() {
                   categories={categories}
                   products={products}
                   loading={loading}
+                  page={page + 1}
+                  totalElements={totalElements}
+                  totalPages={totalPages}
                   categoryId={categoryId}
                   activeMainCategory={activeMainCategory}
                   keyword={keyword}
@@ -554,12 +712,20 @@ export default function App() {
                   onSelectSubCategory={handleSelectSubCategory}
                   onSelectAllSubCategories={handleSelectAllSubCategories}
                   onKeywordChange={handleKeywordChange}
+                  onPageChange={handlePageChange}
                   onClearFiveRecommendation={() => {
+                    clearTimeout(searchTimerRef.current)
                     setFiveRecommendation(null)
                     setCategoryId(null)
                     setActiveMainCategory(null)
                     setKeyword('')
-                    loadProducts({ nextCategoryId: null, nextKeyword: '' })
+                    setPage(0)
+                    loadProducts({
+                      nextCategoryId: null,
+                      nextKeyword: '',
+                      nextPage: 0,
+                      nextElementTypes: []
+                    })
                   }}
                   onAddProduct={handleAddProduct}
                   onProductImageLoad={handleProductImageLoad}

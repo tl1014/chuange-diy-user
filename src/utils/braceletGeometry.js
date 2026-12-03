@@ -1,4 +1,5 @@
 import request from './request'
+import { API_ENDPOINTS } from '../config/api'
 import { isAccessoryImage, makeAccessoryBackgroundTransparent } from './imageTransparent'
 import { createTranslator } from '../i18n/translations'
 
@@ -377,7 +378,7 @@ export async function exportBoardDesignImage({
 
     const form = new FormData()
     form.append('file', blob, 'diy-design.png')
-    const uploaded = await request.post('/api/upload/image', form, {
+    const uploaded = await request.post(API_ENDPOINTS.UPLOAD_IMAGE, form, {
         headers: { 'Content-Type': 'multipart/form-data' }
     })
     return uploaded.data.url
