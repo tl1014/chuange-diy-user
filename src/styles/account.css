@@ -1,0 +1,334 @@
+.account-page {
+    max-width: 1120px;
+    margin: 28px auto 64px;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+}
+
+.account-sidebar {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-warm);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.account-user-card {
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.account-eyebrow {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--walnut-light);
+    margin-bottom: 6px;
+}
+
+.account-user-card h2 {
+    margin: 0 0 4px;
+    font-family: var(--font-cormorant), var(--font-noto-serif), Georgia, serif;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--walnut-deep);
+}
+
+.account-user-card small {
+    color: var(--text-muted);
+    font-size: 12px;
+    word-break: break-all;
+}
+
+.account-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.account-nav button {
+    width: 100%;
+    text-align: left;
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: transparent;
+    color: var(--walnut-mid);
+    font-size: 14px;
+    transition: background 0.15s, color 0.15s;
+}
+
+.account-nav button:hover {
+    background: var(--bg-card);
+}
+
+.account-nav button.active {
+    background: var(--bg-sand);
+    color: var(--walnut-deep);
+    font-weight: 600;
+}
+
+.account-logout-btn {
+    border: 1px solid var(--border-warm);
+    border-radius: 10px;
+    padding: 10px 14px;
+    background: var(--bg-surface);
+    color: var(--walnut-mid);
+    font-size: 13px;
+}
+
+.account-logout-btn:hover {
+    background: var(--bg-card);
+    border-color: var(--walnut-light);
+}
+
+.account-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-warm);
+    border-radius: 16px;
+    padding: 24px 26px;
+}
+
+.account-section-head {
+    margin-bottom: 18px;
+}
+
+.account-section-head.row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.account-section-head h3 {
+    margin: 0 0 4px;
+    font-family: var(--font-cormorant), var(--font-noto-serif), Georgia, serif;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--walnut-deep);
+}
+
+.account-section-head p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.account-quota-badge {
+    padding: 5px 12px;
+    border-radius: 20px;
+    background: var(--bg-sand);
+    color: var(--walnut-mid);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.account-profile-list {
+    margin: 0;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.account-profile-list > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 14px;
+}
+
+.account-profile-list dt {
+    color: var(--text-muted);
+}
+
+.account-profile-list dd {
+    margin: 0;
+    color: var(--walnut-deep);
+    font-weight: 500;
+    text-align: right;
+}
+
+.account-empty {
+    text-align: center;
+    padding: 40px 16px;
+    color: var(--text-soft);
+    font-size: 13px;
+}
+
+.account-empty p {
+    margin: 0 0 14px;
+}
+
+.account-primary-btn {
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 18px;
+    background: var(--walnut-deep);
+    color: #fff;
+    font-size: 13px;
+}
+
+.account-design-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.account-design-item {
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--bg-card);
+    display: flex;
+    flex-direction: column;
+}
+
+.account-design-thumb {
+    aspect-ratio: 4 / 3;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-soft);
+    font-size: 12px;
+}
+
+.account-design-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.account-design-body {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.account-design-body b {
+    font-size: 15px;
+    color: var(--walnut-deep);
+}
+
+.account-design-body small {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.account-design-body strong {
+    font-size: 15px;
+    color: var(--walnut-mid);
+}
+
+.account-design-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.account-design-actions button {
+    border: 1px solid var(--border-warm);
+    border-radius: 8px;
+    padding: 6px 10px;
+    background: var(--bg-surface);
+    color: var(--walnut-mid);
+    font-size: 12px;
+}
+
+.account-design-actions button.primary {
+    border-color: var(--walnut-deep);
+    background: var(--walnut-deep);
+    color: #fff;
+}
+
+.account-design-actions button.danger {
+    color: #b43624;
+    border-color: #f0c9c2;
+}
+
+.account-order-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.account-order-item {
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 14px 16px;
+    background: var(--bg-card);
+}
+
+.account-order-top,
+.account-order-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.account-order-top b {
+    font-size: 14px;
+    color: var(--walnut-deep);
+}
+
+.account-order-meta {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.account-order-meta strong {
+    color: var(--walnut-mid);
+    font-size: 14px;
+}
+
+.order-status {
+    padding: 3px 9px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--bg-sand);
+    color: var(--walnut-mid);
+}
+
+.order-status.status-paid {
+    background: #eaf4ec;
+    color: #2f6f44;
+}
+
+.order-status.status-cancelled {
+    background: #f5eceb;
+    color: #8f4a43;
+}
+
+.account-order-lines {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border-warm);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    color: var(--text-soft);
+    font-size: 12px;
+}
+
+@media (max-width: 820px) {
+    .account-page {
+        grid-template-columns: 1fr;
+    }
+
+    .account-design-grid {
+        grid-template-columns: 1fr;
+    }
+}

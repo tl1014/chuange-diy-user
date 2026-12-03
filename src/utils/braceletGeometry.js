@@ -232,23 +232,23 @@ export function findInsertionAngle({ selected, currentPositions, wristCm, imageS
     return bestAngle
 }
 
-export async function exportBoardDesignImage({
-                                                 boardEl,
-                                                 selected,
-                                                 positions,
-                                                 wristCm,
-                                                 imageSizes,
-                                                 transparentImages,
-                                                 onCacheTransparent,
-                                                 onRecordImageSize,
-                                                 t = defaultT
-                                             }) {
+async function renderBoardDesignCanvas({
+                                           boardEl,
+                                           selected,
+                                           positions,
+                                           wristCm,
+                                           imageSizes,
+                                           transparentImages,
+                                           onCacheTransparent,
+                                           onRecordImageSize,
+                                           scale = 2,
+                                           t = defaultT
+                                       }) {
     if (!boardEl) throw new Error(t('messages.errNoBoard'))
 
     const rect = boardEl.getBoundingClientRect()
     const w = Math.max(1, rect.width)
     const h = Math.max(1, rect.height)
-    const scale = 2
     const padding = 40
     const exportW = w + padding * 2
     const exportH = h + padding * 2
@@ -373,12 +373,18 @@ export async function exportBoardDesignImage({
         ctx.restore()
     }
 
+    return canvas
+}
+
+export async function exportBoardDesignImage(options) {
+    const t = options?.t || defaultT
+    const canvas = await renderBoardDesignCanvas({ ...options, scale: 2 })
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'))
     if (!blob) throw new Error(t('messages.errExportBlob'))
 
     const form = new FormData()
     form.append('file', blob, 'diy-design.png')
-    const uploaded = await request.post(API_ENDPOINTS.UPLOAD_IMAGE, form, {
+    const uploaded = await request.post(API_ENDPOINTS.DESIGN_IMAGE, form, {
         headers: { 'Content-Type': 'multipart/form-data' }
     })
     return uploaded.data.url

@@ -13,9 +13,12 @@ export const API_ENDPOINTS = {
     AUTH_ME: '/api/auth/me',
     CATEGORIES: '/api/categories',
     PRODUCTS: '/api/products',
+    DESIGN_IMAGE: '/api/designs/image',
     DESIGNS: '/api/designs',
+    DESIGNS_MINE: '/api/designs/mine',
+    DESIGN_BY_ID: id => `/api/designs/${id}`,
+    DESIGN_SHARE: shareCode => `/api/designs/share/${shareCode}`,
     ORDERS: '/api/orders',
-    ORDER_PAY: id => `/api/orders/${id}/pay`,
-    USERS: '/api/users',
-    UPLOAD_IMAGE: '/api/upload/image'
+    ORDERS_MINE: '/api/orders/mine',
+    ORDER_PAY: id => `/api/orders/${id}/pay`
 }

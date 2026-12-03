@@ -449,8 +449,8 @@ export default function BraceletBoard({
                     {t('board.wristLabel')}{' '}
                     <input
                         type="number"
-                        min="1"
-                        max="30"
+                        min="8"
+                        max="25"
                         step="0.5"
                         value={wristCm}
                         onChange={e => {

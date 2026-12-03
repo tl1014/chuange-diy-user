@@ -2,7 +2,6 @@ import { useState } from 'react'
 import request, { getErrorMessage, setToken } from '../utils/request'
 import { API_ENDPOINTS } from '../config/api'
 import {
-    PHONE_COUNTRY_CODES,
     isValidDisplayName,
     isValidEmail,
     isValidPassword,
@@ -10,6 +9,7 @@ import {
     isValidUsername
 } from '../utils/validators'
 import { useI18n } from '../i18n/I18nContext'
+import PhoneInput from './PhoneInput'
 import '../styles/auth.css'
 
 const ERROR_CODE_TO_FIELDS = {
@@ -30,7 +30,7 @@ export default function AuthPage({
                                      onLogout,
                                      onBackToDiy
                                  }) {
-    const { lang, t } = useI18n()
+    const { t } = useI18n()
     const [mode, setMode] = useState(initialMode === 'register' ? 'register' : 'login')
     const [submitting, setSubmitting] = useState(false)
     const [error, setError] = useState('')
@@ -47,8 +47,9 @@ export default function AuthPage({
         password: '',
         confirmPassword: '',
         name: '',
-        phoneCountryCode: '+86',
-        phone: ''
+        phoneCountryCode: 'CN',
+        phoneDialCode: '86',
+        phoneNumber: ''
     })
 
     function switchMode(nextMode) {
@@ -139,7 +140,8 @@ export default function AuthPage({
         const confirmPassword = registerForm.confirmPassword
         const name = registerForm.name.trim()
         const phoneCountryCode = registerForm.phoneCountryCode
-        const phone = registerForm.phone.trim()
+        const phoneDialCode = registerForm.phoneDialCode
+        const phoneNumber = registerForm.phoneNumber.trim()
 
         const nextErrors = {}
         if (!username) {
@@ -170,7 +172,7 @@ export default function AuthPage({
             nextErrors.name = t('errors.code_1009')
         }
 
-        if (!isValidPhoneNumber(phone, phoneCountryCode, true)) {
+        if (!isValidPhoneNumber(phoneNumber, phoneDialCode, true, phoneCountryCode)) {
             nextErrors.phone = t('errors.code_1006')
         }
 
@@ -189,8 +191,13 @@ export default function AuthPage({
                 email,
                 password,
                 name: name || null,
-                phoneCountryCode: phone ? phoneCountryCode : null,
-                phone: phone || null
+                phone: phoneNumber
+                    ? {
+                        countryCode: phoneCountryCode,
+                        dialCode: phoneDialCode,
+                        number: phoneNumber
+                    }
+                    : null
             })
             const payload = res.data || {}
             if (payload.token) {
@@ -212,8 +219,8 @@ export default function AuthPage({
     }
 
     if (user) {
-        const displayPhone = user.phone
-            ? (user.phoneCountryCode ? `${user.phoneCountryCode} ${user.phone}` : user.phone)
+        const displayPhone = user.phone?.number
+            ? (user.phone.dialCode ? `+${user.phone.dialCode} ${user.phone.number}` : user.phone.number)
             : '—'
 
         return (
@@ -449,43 +456,24 @@ export default function AuthPage({
                             )}
                         </label>
 
-                        <div className={`auth-field-group${fieldErrors.phone ? ' has-error' : ''}`}>
-                            <span className="auth-field-label">{t('auth.labelPhoneOptional')}</span>
-                            <div className="auth-phone-row">
-                                <select
-                                    aria-label={t('auth.labelPhoneCountryCode')}
-                                    value={registerForm.phoneCountryCode}
-                                    className={fieldErrors.phone ? 'is-invalid' : ''}
-                                    onChange={e => {
-                                        setRegisterForm(prev => ({ ...prev, phoneCountryCode: e.target.value }))
-                                        clearFieldError('phone')
-                                    }}
-                                >
-                                    {PHONE_COUNTRY_CODES.map(item => (
-                                        <option key={item.code} value={item.code}>
-                                            {lang === 'en' ? item.en : item.zh}
-                                        </option>
-                                    ))}
-                                </select>
-                                <input
-                                    type="tel"
-                                    autoComplete="tel-national"
-                                    inputMode="tel"
-                                    maxLength={30}
-                                    value={registerForm.phone}
-                                    placeholder={t('auth.placeholderPhoneNumber')}
-                                    aria-invalid={Boolean(fieldErrors.phone)}
-                                    className={fieldErrors.phone ? 'is-invalid' : ''}
-                                    onChange={e => {
-                                        setRegisterForm(prev => ({ ...prev, phone: e.target.value }))
-                                        clearFieldError('phone')
-                                    }}
-                                />
-                            </div>
-                            {fieldErrors.phone && (
-                                <span className="auth-field-error">{fieldErrors.phone}</span>
-                            )}
-                        </div>
+                        <PhoneInput
+                            label={t('auth.labelPhoneOptional')}
+                            countryCode={registerForm.phoneCountryCode}
+                            dialCode={registerForm.phoneDialCode}
+                            value={registerForm.phoneNumber}
+                            placeholder={t('auth.placeholderPhoneNumber')}
+                            error={fieldErrors.phone || ''}
+                            disabled={submitting}
+                            onChange={({ countryCode, dialCode, number }) => {
+                                setRegisterForm(prev => ({
+                                    ...prev,
+                                    phoneCountryCode: countryCode,
+                                    phoneDialCode: dialCode,
+                                    phoneNumber: number
+                                }))
+                                clearFieldError('phone')
+                            }}
+                        />
 
                         {error && <p className="auth-error" role="alert">{error}</p>}
 

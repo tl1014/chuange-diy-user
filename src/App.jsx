@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import request, { clearToken, getErrorMessage, getToken } from './utils/request'
 import { API_ENDPOINTS } from './config/api'
 import {
@@ -18,18 +19,23 @@ import SaveDesignModal from './components/SaveDesignModal'
 import CheckoutModal from './components/CheckoutModal'
 import FiveElements from './components/FiveElements'
 import AuthPage from './components/AuthPage'
+import AccountCenter from './components/AccountCenter'
+import DesignSharePage from './components/DesignSharePage'
 import AppModal from './components/AppModal'
 import './styles/shop.css'
 
 const CATALOG_PAGE_SIZE = 12
 const TOAST_DURATION_MS = 1500
 const TOAST_FADE_MS = 300
+const MIN_WRIST_CM = 8
+const MAX_WRIST_CM = 25
 
 export default function App() {
   const { lang, toggleLang, t } = useI18n()
-  const [activePage, setActivePage] = useState('diy')
-  const [authMode, setAuthMode] = useState('login')
+  const navigate = useNavigate()
+  const location = useLocation()
   const [currentUser, setCurrentUser] = useState(null)
+  const [authReady, setAuthReady] = useState(() => !getToken())
   const [categories, setCategories] = useState([])
   const [products, setProducts] = useState([])
   const [page, setPage] = useState(0)
@@ -203,13 +209,16 @@ export default function App() {
               setCurrentUser(null)
             }
           })
+          .finally(() => {
+            if (active) setAuthReady(true)
+          })
     }
 
     function handleUnauthorized() {
       setCurrentUser(null)
-      setAuthMode('login')
-      setActivePage('auth')
+      setAuthReady(true)
       setMessage(stateRef.current.t('messages.sessionExpired'))
+      navigate('/login')
     }
 
     window.addEventListener('auth:unauthorized', handleUnauthorized)
@@ -217,7 +226,7 @@ export default function App() {
       active = false
       window.removeEventListener('auth:unauthorized', handleUnauthorized)
     }
-  }, [setMessage])
+  }, [navigate, setMessage])
 
   useEffect(() => {
     function handleResize() {
@@ -391,11 +400,14 @@ export default function App() {
 
   function handleWristChange(nextWrist) {
     const prevWrist = wristCm
-    const circumference = Number(nextWrist) * 10
-    if (!Number.isFinite(circumference) || circumference <= 0) return
+    const numWrist = Number(nextWrist)
+    if (!Number.isFinite(numWrist) || numWrist < MIN_WRIST_CM || numWrist > MAX_WRIST_CM) {
+      setMessage(t('errors.code_1403'))
+      return
+    }
 
     const currentTotal = selected.reduce((sum, p) => sum + productLengthMm(p), 0)
-    if (currentTotal > (Number(nextWrist) + 1) * 10 + 0.001) {
+    if (currentTotal > (numWrist + 1) * 10 + 0.001) {
       setMessage(t('messages.wristTooSmall'))
       return
     }
@@ -403,14 +415,14 @@ export default function App() {
     const rect = boardRef.current?.getBoundingClientRect()
     const metrics = computeBoardMetrics({
       size: rect ? { width: rect.width, height: rect.height } : null,
-      wristCm: nextWrist,
+      wristCm: numWrist,
       selected,
       imageSizes
     })
     const organized = computeOrganizedPositions({
       selected,
       currentPositions: positions,
-      wristCm: nextWrist,
+      wristCm: numWrist,
       imageSizes,
       metrics,
       t
@@ -422,7 +434,7 @@ export default function App() {
       return
     }
 
-    setWristCm(nextWrist)
+    setWristCm(numWrist)
     setPositions(organized.positions)
   }
 
@@ -485,32 +497,56 @@ export default function App() {
   }
 
   function buildDesignItems() {
-    const rect = boardRef.current?.getBoundingClientRect()
+    return selected.map(p => ({
+      productId: p.id,
+      flipped: !!p.flipped
+    }))
+  }
+
+  function handleLoadDesignToBoard(design) {
+    const rawItems = Array.isArray(design?.items) ? design.items : []
+    const validItems = rawItems
+        .filter(item => item && item.id)
+        .map(item => ({
+          ...item,
+          diyType: diyType(item),
+          flipped: !!item.flipped,
+          key: crypto.randomUUID()
+        }))
+
+    if (!validItems.length) {
+      setMessage(t('share.noLoadableItems'))
+      return
+    }
+
+    const rawWrist = Number(design?.wristCm)
+    const nextWrist = Number.isFinite(rawWrist)
+        ? Math.min(MAX_WRIST_CM, Math.max(MIN_WRIST_CM, rawWrist))
+        : 16
+
     const metrics = computeBoardMetrics({
-      size: rect ? { width: rect.width, height: rect.height } : null,
-      wristCm,
-      selected,
+      size: null,
+      wristCm: nextWrist,
+      selected: validItems,
       imageSizes
     })
-    return selected.map((p, i) => {
-      const pos = positionFromAngle(positions[i]?.angle ?? -Math.PI / 2, metrics)
-      return {
-        productId: p.id,
-        name: p.name,
-        diameterMm: p.diameterMm,
-        price: p.price,
-        weight: p.weight,
-        elementType: p.elementType,
-        imageUrl: p.imageUrl,
-        diyType: diyType(p),
-        widthMm: p.widthMm,
-        heightMm: p.heightMm,
-        flipped: !!p.flipped,
-        angle: pos.angle,
-        x: pos.x,
-        y: pos.y
-      }
+    const initialPositions = validItems.map((_, index) =>
+        positionFromAngle(-Math.PI / 2 + (index / validItems.length) * Math.PI * 2, metrics)
+    )
+    const organized = computeOrganizedPositions({
+      selected: validItems,
+      currentPositions: initialPositions,
+      wristCm: nextWrist,
+      imageSizes,
+      metrics,
+      t
     })
+
+    setWristCm(nextWrist)
+    setSelected(validItems)
+    setPositions(organized.ok ? organized.positions : initialPositions)
+    navigate('/')
+    setMessage(t('share.loadedToDiy'))
   }
 
   function buildGroupedItems() {
@@ -535,22 +571,28 @@ export default function App() {
     })
   }
 
-  async function handleConfirmSave({ name, phone }) {
+  async function handleConfirmSave({ title }) {
     if (submitting) return
+    if (!currentUser) {
+      setSaveOpen(false)
+      setMessage(t('messages.loginRequiredToSave'))
+      navigate('/login?redirect=/')
+      return
+    }
     setSubmitting(true)
     try {
       setMessage(t('messages.uploadingImage'))
       const imageUrl = await uploadCurrentDesignImage()
-      const user = await request.post(API_ENDPOINTS.USERS, { name, phone }).then(r => r.data)
-      await request.post(API_ENDPOINTS.DESIGNS, {
-        userId: user.id,
-        title: t('messages.defaultDesignTitle'),
-        wristCm,
-        items: buildDesignItems(),
-        imageUrl
-      })
+      const saved = await request
+          .post(API_ENDPOINTS.DESIGNS, {
+            title,
+            wristCm,
+            items: buildDesignItems(),
+            imageUrl
+          })
+          .then(r => r.data)
       setSaveOpen(false)
-      setMessage(t('messages.saveSuccess'))
+      setMessage(t('messages.saveSuccessWithCode', { code: saved?.shareCode || '' }))
     } catch (e) {
       setMessage(t('messages.saveFailed', { err: getErrorMessage(e, t('messages.requestFailed'), t) }))
     } finally {
@@ -632,10 +674,35 @@ export default function App() {
     }))
   })()
 
+  const currentPath = location.pathname
+  const showHero = currentPath === '/' || currentPath === '/five-elements'
+
+  function handleLogout() {
+    clearToken()
+    setCurrentUser(null)
+    setMessage(t('messages.logoutSuccess'))
+    if (currentPath.startsWith('/account')) {
+      navigate('/')
+    }
+  }
+
+  function handleAuthSuccess(profile, action) {
+    setCurrentUser(profile)
+    const params = new URLSearchParams(location.search)
+    const redirect = params.get('redirect')
+    const safeRedirect = redirect && redirect.startsWith('/') ? redirect : '/'
+    navigate(safeRedirect, { replace: true })
+    setMessage(
+        action === 'register'
+            ? t('messages.registerSuccess', { name: profile?.name || profile?.username || '' })
+            : t('messages.loginSuccess', { name: profile?.name || profile?.username || '' })
+    )
+  }
+
   return (
       <div className="shop">
         <header>
-          <div className="brand">
+          <div className="brand" role="button" tabIndex={0} onClick={() => navigate('/')} onKeyDown={e => { if (e.key === 'Enter') navigate('/') }}>
             <b>{t('common.brandName')}</b>
             <small>{t('common.brandTagline')}</small>
           </div>
@@ -643,15 +710,15 @@ export default function App() {
           <nav className="user-nav">
             <button
                 type="button"
-                className={activePage === 'diy' ? 'active' : ''}
-                onClick={() => setActivePage('diy')}
+                className={currentPath === '/' ? 'active' : ''}
+                onClick={() => navigate('/')}
             >
               {t('common.navDiy')}
             </button>
             <button
                 type="button"
-                className={activePage === 'five' ? 'active' : ''}
-                onClick={() => setActivePage('five')}
+                className={currentPath === '/five-elements' ? 'active' : ''}
+                onClick={() => navigate('/five-elements')}
             >
               {t('common.navFive')}
             </button>
@@ -659,31 +726,20 @@ export default function App() {
                 <>
                   <button
                       type="button"
-                      className={activePage === 'auth' ? 'active' : ''}
-                      onClick={() => setActivePage('auth')}
+                      className={currentPath.startsWith('/account') ? 'active' : ''}
+                      onClick={() => navigate('/account')}
                   >
                     {currentUser.name || currentUser.username}
                   </button>
-                  <button
-                      type="button"
-                      onClick={() => {
-                        clearToken()
-                        setCurrentUser(null)
-                        setMessage(t('messages.logoutSuccess'))
-                        if (activePage === 'auth') setActivePage('diy')
-                      }}
-                  >
+                  <button type="button" onClick={handleLogout}>
                     {t('common.navLogout')}
                   </button>
                 </>
             ) : (
                 <button
                     type="button"
-                    className={activePage === 'auth' ? 'active' : ''}
-                    onClick={() => {
-                      setAuthMode('login')
-                      setActivePage('auth')
-                    }}
+                    className={currentPath === '/login' || currentPath === '/register' ? 'active' : ''}
+                    onClick={() => navigate('/login')}
                 >
                   {t('common.navLogin')}
                 </button>
@@ -699,7 +755,7 @@ export default function App() {
           </nav>
         </header>
 
-        {activePage !== 'auth' && (
+        {showHero && (
             <section className="hero">
               <span>{t('hero.eyebrow')}</span>
               <h1>{t('hero.title')}</h1>
@@ -707,106 +763,179 @@ export default function App() {
             </section>
         )}
 
-        {activePage === 'auth' ? (
-            <AuthPage
-                key={authMode}
-                initialMode={authMode}
-                user={currentUser}
-                onAuthSuccess={(profile, action) => {
-                  setCurrentUser(profile)
-                  setActivePage('diy')
-                  setMessage(
-                      action === 'register'
-                          ? t('messages.registerSuccess', { name: profile?.name || profile?.username || '' })
-                          : t('messages.loginSuccess', { name: profile?.name || profile?.username || '' })
-                  )
-                }}
-                onLogout={() => {
-                  clearToken()
-                  setCurrentUser(null)
-                  setActivePage('diy')
-                  setMessage(t('messages.logoutSuccess'))
-                }}
-                onBackToDiy={() => setActivePage('diy')}
-            />
-        ) : activePage === 'five' ? (
-            <FiveElements
-                onUseProduct={product => {
-                  setActivePage('diy')
-                  handleAddProduct(product)
-                }}
-                onRecommendationReady={payload => setFiveRecommendation(payload)}
-                onShowRecommendations={() => {
-                  clearTimeout(searchTimerRef.current)
-                  setCategoryId(null)
-                  setActiveMainCategory(null)
-                  setKeyword('')
-                  setPage(0)
-                  setActivePage('diy')
-                  loadProducts({
-                    nextCategoryId: null,
-                    nextKeyword: '',
-                    nextPage: 0,
-                    nextElementTypes: stateRef.current.fiveRecommendation?.targetKeys || []
-                  })
-                }}
-            />
-        ) : (
-            <main>
-              <ProductCatalog
-                  categories={categories}
-                  products={products}
-                  loading={loading}
-                  page={page + 1}
-                  totalElements={totalElements}
-                  totalPages={totalPages}
-                  categoryId={categoryId}
-                  activeMainCategory={activeMainCategory}
-                  keyword={keyword}
-                  fiveRecommendation={fiveRecommendation}
-                  onSelectMainCategory={handleSelectMainCategory}
-                  onSelectSubCategory={handleSelectSubCategory}
-                  onSelectAllSubCategories={handleSelectAllSubCategories}
-                  onKeywordChange={handleKeywordChange}
-                  onPageChange={handlePageChange}
-                  onClearFiveRecommendation={() => {
-                    clearTimeout(searchTimerRef.current)
-                    setFiveRecommendation(null)
-                    setCategoryId(null)
-                    setActiveMainCategory(null)
-                    setKeyword('')
-                    setPage(0)
-                    loadProducts({
-                      nextCategoryId: null,
-                      nextKeyword: '',
-                      nextPage: 0,
-                      nextElementTypes: []
-                    })
-                  }}
-                  onAddProduct={handleAddProduct}
-                  onProductImageLoad={handleProductImageLoad}
-              />
+        <Routes>
+          <Route
+              path="/"
+              element={
+                <main>
+                  <ProductCatalog
+                      categories={categories}
+                      products={products}
+                      loading={loading}
+                      page={page + 1}
+                      totalElements={totalElements}
+                      totalPages={totalPages}
+                      categoryId={categoryId}
+                      activeMainCategory={activeMainCategory}
+                      keyword={keyword}
+                      fiveRecommendation={fiveRecommendation}
+                      onSelectMainCategory={handleSelectMainCategory}
+                      onSelectSubCategory={handleSelectSubCategory}
+                      onSelectAllSubCategories={handleSelectAllSubCategories}
+                      onKeywordChange={handleKeywordChange}
+                      onPageChange={handlePageChange}
+                      onClearFiveRecommendation={() => {
+                        clearTimeout(searchTimerRef.current)
+                        setFiveRecommendation(null)
+                        setCategoryId(null)
+                        setActiveMainCategory(null)
+                        setKeyword('')
+                        setPage(0)
+                        loadProducts({
+                          nextCategoryId: null,
+                          nextKeyword: '',
+                          nextPage: 0,
+                          nextElementTypes: []
+                        })
+                      }}
+                      onAddProduct={handleAddProduct}
+                      onProductImageLoad={handleProductImageLoad}
+                  />
 
-              <BraceletBoard
-                  boardRef={boardRef}
-                  selected={selected}
-                  positions={positions}
-                  wristCm={wristCm}
-                  imageSizes={imageSizes}
-                  transparentImages={transparentImages}
-                  onWristChange={handleWristChange}
-                  onOrganize={handleOrganize}
-                  onClear={handleClear}
-                  onFlipItem={handleFlipItem}
-                  onRemoveItem={handleRemoveItem}
-                  onUpdatePositions={setPositions}
-                  onProductImageLoad={handleProductImageLoad}
-                  onOpenSave={() => setSaveOpen(true)}
-                  onOpenCheckout={() => setCheckoutOpen(true)}
-                  onNotify={setMessage}
-              />
-            </main>
-        )}
+                  <BraceletBoard
+                      boardRef={boardRef}
+                      selected={selected}
+                      positions={positions}
+                      wristCm={wristCm}
+                      imageSizes={imageSizes}
+                      transparentImages={transparentImages}
+                      onWristChange={handleWristChange}
+                      onOrganize={handleOrganize}
+                      onClear={handleClear}
+                      onFlipItem={handleFlipItem}
+                      onRemoveItem={handleRemoveItem}
+                      onUpdatePositions={setPositions}
+                      onProductImageLoad={handleProductImageLoad}
+                      onOpenSave={() => {
+                        if (!currentUser) {
+                          setMessage(t('messages.loginRequiredToSave'))
+                          navigate('/login?redirect=/')
+                          return
+                        }
+                        setSaveOpen(true)
+                      }}
+                      onOpenCheckout={() => setCheckoutOpen(true)}
+                      onNotify={setMessage}
+                  />
+                </main>
+              }
+          />
+
+          <Route
+              path="/five-elements"
+              element={
+                <FiveElements
+                    onUseProduct={product => {
+                      navigate('/')
+                      handleAddProduct(product)
+                    }}
+                    onRecommendationReady={payload => setFiveRecommendation(payload)}
+                    onShowRecommendations={() => {
+                      clearTimeout(searchTimerRef.current)
+                      setCategoryId(null)
+                      setActiveMainCategory(null)
+                      setKeyword('')
+                      setPage(0)
+                      navigate('/')
+                      loadProducts({
+                        nextCategoryId: null,
+                        nextKeyword: '',
+                        nextPage: 0,
+                        nextElementTypes: stateRef.current.fiveRecommendation?.targetKeys || []
+                      })
+                    }}
+                />
+              }
+          />
+
+          <Route
+              path="/login"
+              element={
+                currentUser ? (
+                    <Navigate to="/account" replace />
+                ) : (
+                    <AuthPage
+                        key="login"
+                        initialMode="login"
+                        user={currentUser}
+                        onAuthSuccess={handleAuthSuccess}
+                        onLogout={handleLogout}
+                        onBackToDiy={() => navigate('/')}
+                    />
+                )
+              }
+          />
+
+          <Route
+              path="/register"
+              element={
+                currentUser ? (
+                    <Navigate to="/account" replace />
+                ) : (
+                    <AuthPage
+                        key="register"
+                        initialMode="register"
+                        user={currentUser}
+                        onAuthSuccess={handleAuthSuccess}
+                        onLogout={handleLogout}
+                        onBackToDiy={() => navigate('/')}
+                    />
+                )
+              }
+          />
+
+          <Route
+              path="/account"
+              element={
+                !authReady ? null : currentUser ? (
+                    <AccountCenter
+                        user={currentUser}
+                        onLogout={handleLogout}
+                        onLoadDesign={handleLoadDesignToBoard}
+                        onNotify={setMessage}
+                        onRequestConfirm={cfg =>
+                            setModalConfig({
+                              ...cfg,
+                              onConfirm: async () => {
+                                setModalBusy(true)
+                                try {
+                                  await cfg.onConfirm?.()
+                                } finally {
+                                  setModalBusy(false)
+                                  setModalConfig(null)
+                                }
+                              }
+                            })
+                        }
+                    />
+                ) : (
+                    <Navigate to="/login?redirect=/account" replace />
+                )
+              }
+          />
+
+          <Route
+              path="/design/:shareCode"
+              element={
+                <DesignSharePage
+                    onLoadDesign={handleLoadDesignToBoard}
+                    onNotify={setMessage}
+                />
+              }
+          />
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
 
         <SaveDesignModal
             open={saveOpen}

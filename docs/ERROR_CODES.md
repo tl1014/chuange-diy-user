@@ -43,6 +43,11 @@
 | `1303` | `ERROR1303` | `409` | 下单或支付时商品库存不足 | 商品库存不足 | Insufficient product stock. |
 | `1401` | `ERROR1401` | `400` | DIY 设计稿为空 | DIY 方案不能为空 | Design items cannot be empty. |
 | `1402` | `ERROR1402` | `400` | DIY 方案 JSON 序列化失败 | DIY 方案数据格式错误 | Failed to process design data. |
+| `1403` | `ERROR1403` | `400` | 手围超出 `8.0 ~ 25.0 cm` 范围 | 手围长度需在 8.0 cm 至 25.0 cm 之间 | Wrist size must be between 8.0 cm and 25.0 cm. |
+| `1404` | `ERROR1404` | `400` | 单条设计配饰数超过上限（默认 `60`） | 单条设计最多包含 60 件配饰 | A design can contain at most 60 items. |
+| `1405` | `ERROR1405` | `400` | 后端重算配饰总长超过 `(wristCm + 1) × 10 mm` | 配饰总长度超过了当前手围上限 | Total bead length exceeds the current wrist size limit. |
+| `1406` | `ERROR1406` | `400` | 单用户保存设计数量达到上限（默认 `20`） | 已达到个人保存设计数量上限，请先删除旧方案后再保存 | Saved designs limit reached. Please delete an old design first. |
+| `1407` | `ERROR1407` | `404` | 分享码或设计记录不存在 | 未找到该设计方案 | Design not found. |
 | `1501` | `ERROR1501` | `404` | 订单不存在 | 订单不存在 | Order not found. |
 | `1502` | `ERROR1502` | `400` | 订单已支付 | 该订单已支付，请勿重复支付 | This order has already been paid. |
 | `1503` | `ERROR1503` | `400` | 订单状态非 `PENDING`，不可支付 | 当前订单状态不可支付 | Current order status does not allow payment. |
@@ -54,5 +59,5 @@
 - `email`（必填）：合法邮箱格式，总长 `<= 120`（`ERROR1008`），全局唯一（`ERROR102`）。
 - `password`（必填）：`8-128` 位，必须同时包含大写字母、小写字母和数字（`ERROR1007`）。
 - `name`（选填）：长度 `<= 80`，为空时后端默认取 `username`（`ERROR1009`）。
-- `phoneCountryCode` + `phone`（选填）：默认区号 `+86`；`phone` 为空时不校验且不保存区号；填写 `phone` 时需满足所选区号对应格式且 `<= 30` 字符（`ERROR1006`）。
+- `phone`（选填，结构化对象 `{ countryCode, dialCode, number }`）：`countryCode` 为 ISO-2 国家/地区代码（如 `"CN"`、`"CA"`），`dialCode` 为不带 `+` 的纯数字区号字符串（如 `"86"`、`"1"`，前端展示时统一加 `+`），`number` 为本地号码且 `<= 30` 字符（`ERROR1006`）；`number` 为空时不落盘。
 - `shippingAddresses` / `billingAddresses`：注册阶段不填写；后端已独立拆表 `user_address`（实体 `UserAddress` 关联 `ShopUser`，通过 `AddressType.SHIPPING` / `AddressType.BILLING` 区分并复用 `@Embeddable Address`），后续地址管理接口复用 `AddressValidator`（`ERROR1010`）。

@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { isValidPhone } from '../utils/braceletGeometry'
 import { useI18n } from '../i18n/I18nContext'
 
 export default function SaveDesignModal({
@@ -12,27 +11,18 @@ export default function SaveDesignModal({
                                             onConfirm
                                         }) {
     const { t } = useI18n()
-    const [name, setName] = useState('')
-    const [phone, setPhone] = useState('')
+    const [title, setTitle] = useState('')
 
     if (!open) return null
 
     function handleSubmit() {
+        if (submitting) return
         if (!selectedCount) {
             onNotify(t('messages.errNoAddFirst'))
             return
         }
-        const trimmedName = name.trim()
-        const trimmedPhone = phone.trim()
-        if (!trimmedName) {
-            onNotify(t('messages.errNameRequired'))
-            return
-        }
-        if (!isValidPhone(trimmedPhone)) {
-            onNotify(t('messages.errPhoneInvalid'))
-            return
-        }
-        onConfirm({ name: trimmedName, phone: trimmedPhone })
+        const trimmedTitle = title.trim() || t('messages.defaultDesignTitle')
+        onConfirm({ title: trimmedTitle })
     }
 
     return (
@@ -53,26 +43,14 @@ export default function SaveDesignModal({
                     ×
                 </button>
                 <h2 id="save-title">{t('saveModal.title')}</h2>
-                <p>{t('saveModal.desc')}</p>
+                <p>{t('saveModal.descLoggedIn')}</p>
                 <label>
-                    {t('saveModal.labelName')}
+                    {t('saveModal.labelTitle')}
                     <input
-                        value={name}
-                        onChange={e => setName(e.target.value)}
-                        autoComplete="name"
-                        placeholder={t('saveModal.placeholderName')}
-                        maxLength={30}
-                    />
-                </label>
-                <label>
-                    {t('saveModal.labelPhone')}
-                    <input
-                        value={phone}
-                        onChange={e => setPhone(e.target.value)}
-                        autoComplete="tel"
-                        inputMode="tel"
-                        maxLength={20}
-                        placeholder={t('saveModal.placeholderPhone')}
+                        value={title}
+                        onChange={e => setTitle(e.target.value)}
+                        placeholder={t('saveModal.placeholderTitle')}
+                        maxLength={100}
                     />
                 </label>
                 <div className="checkout-total">
