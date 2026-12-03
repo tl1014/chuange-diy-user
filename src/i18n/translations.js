@@ -12,6 +12,8 @@ export const translations = {
             footerText: '串个喜喜 · 让每一份喜欢，都有自己的模样',
             close: '关闭',
             done: '完成',
+            confirm: '确认',
+            cancel: '取消',
             all: '全部',
             firstPage: '首页',
             prevPage: '上一页',
@@ -84,6 +86,13 @@ export const translations = {
             paginationAria: '商品分页',
             paginationInfo: ({ total, page, totalPages }) => `共 ${total} 款 · 第 ${page} / ${totalPages} 页`,
             pageNumberAria: ({ page }) => `第 ${page} 页`
+        },
+        modal: {
+            confirmClearTitle: '确认清空手串',
+            btnConfirmClear: '确认清空',
+            confirmPayTitle: '确认模拟支付',
+            btnPayNow: '立即支付',
+            btnPayLater: '稍后支付'
         },
         saveModal: {
             title: '保存我的设计',
@@ -323,6 +332,8 @@ export const translations = {
             footerText: 'CHUANGE XIXI · Every piece of fondness in your own style',
             close: 'Close',
             done: 'Done',
+            confirm: 'Confirm',
+            cancel: 'Cancel',
             all: 'All',
             firstPage: 'First',
             prevPage: 'Previous',
@@ -395,6 +406,13 @@ export const translations = {
             paginationAria: 'Product Pagination',
             paginationInfo: ({ total, page, totalPages }) => `${total} items · Page ${page} of ${totalPages}`,
             pageNumberAria: ({ page }) => `Page ${page}`
+        },
+        modal: {
+            confirmClearTitle: 'Clear Bracelet',
+            btnConfirmClear: 'Clear All',
+            confirmPayTitle: 'Confirm Demo Payment',
+            btnPayNow: 'Pay Now',
+            btnPayLater: 'Pay Later'
         },
         saveModal: {
             title: 'Save My Design',

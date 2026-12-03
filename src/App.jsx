@@ -18,9 +18,12 @@ import SaveDesignModal from './components/SaveDesignModal'
 import CheckoutModal from './components/CheckoutModal'
 import FiveElements from './components/FiveElements'
 import AuthPage from './components/AuthPage'
+import AppModal from './components/AppModal'
 import './styles/shop.css'
 
 const CATALOG_PAGE_SIZE = 12
+const TOAST_DURATION_MS = 1500
+const TOAST_FADE_MS = 300
 
 export default function App() {
   const { lang, toggleLang, t } = useI18n()
@@ -39,13 +42,42 @@ export default function App() {
   const [positions, setPositions] = useState([])
   const [wristCm, setWristCm] = useState(16)
   const [loading, setLoading] = useState(false)
-  const [message, setMessage] = useState('')
+  const [toast, setToast] = useState(null)
+  const [modalConfig, setModalConfig] = useState(null)
+  const [modalBusy, setModalBusy] = useState(false)
   const [saveOpen, setSaveOpen] = useState(false)
   const [checkoutOpen, setCheckoutOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [imageSizes, setImageSizes] = useState({})
   const [transparentImages, setTransparentImages] = useState({})
   const [fiveRecommendation, setFiveRecommendation] = useState(null)
+
+  const setMessage = useCallback(text => {
+    if (!text) {
+      setToast(null)
+      return
+    }
+    setToast({ id: Date.now() + Math.random(), text, closing: false })
+  }, [])
+
+  const toastId = toast?.id
+  const toastClosing = toast?.closing
+
+  useEffect(() => {
+    if (!toastId) return
+    const fadeTimer = setTimeout(() => {
+      setToast(prev => (prev && prev.id === toastId ? { ...prev, closing: true } : prev))
+    }, TOAST_DURATION_MS)
+    return () => clearTimeout(fadeTimer)
+  }, [toastId])
+
+  useEffect(() => {
+    if (!toastId || !toastClosing) return
+    const removeTimer = setTimeout(() => {
+      setToast(prev => (prev && prev.id === toastId ? null : prev))
+    }, TOAST_FADE_MS)
+    return () => clearTimeout(removeTimer)
+  }, [toastId, toastClosing])
 
   const boardRef = useRef(null)
   const searchTimerRef = useRef(null)
@@ -127,7 +159,7 @@ export default function App() {
         setLoading(false)
       }
     }
-  }, [])
+  }, [setMessage])
 
   useEffect(() => {
     let active = true
@@ -153,7 +185,7 @@ export default function App() {
       clearTimeout(searchTimerRef.current)
       requestIdRef.current += 1
     }
-  }, [loadProducts])
+  }, [loadProducts, setMessage])
 
   useEffect(() => {
     let active = true
@@ -185,7 +217,7 @@ export default function App() {
       active = false
       window.removeEventListener('auth:unauthorized', handleUnauthorized)
     }
-  }, [])
+  }, [setMessage])
 
   useEffect(() => {
     function handleResize() {
@@ -432,11 +464,20 @@ export default function App() {
   }
 
   function handleClear(confirmUser = true) {
-    if (
-        confirmUser &&
-        selected.length > 0 &&
-        !window.confirm(t('messages.confirmClear'))
-    ) {
+    if (confirmUser && selected.length > 0) {
+      setModalConfig({
+        title: t('modal.confirmClearTitle'),
+        message: t('messages.confirmClear'),
+        confirmText: t('modal.btnConfirmClear'),
+        cancelText: t('common.cancel'),
+        tone: 'danger',
+        showCancel: true,
+        onConfirm: () => {
+          setSelected([])
+          setPositions([])
+          setModalConfig(null)
+        }
+      })
       return
     }
     setSelected([])
@@ -532,22 +573,37 @@ export default function App() {
           })
           .then(r => r.data)
 
-      const ok = window.confirm(
-          t('messages.confirmOrderCreated', {
-            orderNo: order.orderNo,
-            price: Number(order.totalPrice).toFixed(2)
-          })
-      )
-      if (ok) {
-        const paid = await request.post(API_ENDPOINTS.ORDER_PAY(order.id)).then(r => r.data)
-        setMessage(t('messages.orderPaid', { orderNo: paid.orderNo }))
-        setCheckoutOpen(false)
-        handleClear(false)
-        await loadProducts()
-      } else {
-        setMessage(t('messages.orderPending', { orderNo: order.orderNo }))
-        setCheckoutOpen(false)
-      }
+      setCheckoutOpen(false)
+      setModalConfig({
+        title: t('modal.confirmPayTitle'),
+        message: t('messages.confirmOrderCreated', {
+          orderNo: order.orderNo,
+          price: Number(order.totalPrice).toFixed(2)
+        }),
+        confirmText: t('modal.btnPayNow'),
+        cancelText: t('modal.btnPayLater'),
+        tone: 'default',
+        showCancel: true,
+        onConfirm: async () => {
+          setModalBusy(true)
+          try {
+            const paid = await request.post(API_ENDPOINTS.ORDER_PAY(order.id)).then(r => r.data)
+            setModalConfig(null)
+            setMessage(t('messages.orderPaid', { orderNo: paid.orderNo }))
+            handleClear(false)
+            await loadProducts()
+          } catch (err) {
+            setModalConfig(null)
+            setMessage(t('messages.orderFailed', { err: getErrorMessage(err, t('messages.requestFailed'), t) }))
+          } finally {
+            setModalBusy(false)
+          }
+        },
+        onCancel: () => {
+          setModalConfig(null)
+          setMessage(t('messages.orderPending', { orderNo: order.orderNo }))
+        }
+      })
     } catch (e) {
       setMessage(t('messages.orderFailed', { err: getErrorMessage(e, t('messages.requestFailed'), t) }))
     } finally {
@@ -773,16 +829,36 @@ export default function App() {
             onConfirm={handleConfirmOrder}
         />
 
+        <AppModal
+            open={Boolean(modalConfig)}
+            title={modalConfig?.title}
+            message={modalConfig?.message}
+            confirmText={modalConfig?.confirmText}
+            cancelText={modalConfig?.cancelText}
+            showCancel={modalConfig?.showCancel ?? true}
+            tone={modalConfig?.tone}
+            busy={modalBusy}
+            onConfirm={() => modalConfig?.onConfirm?.()}
+            onCancel={() => {
+              if (modalConfig?.onCancel) {
+                modalConfig.onCancel()
+              } else {
+                setModalConfig(null)
+              }
+            }}
+        />
+
         <footer>{t('common.footerText')}</footer>
 
-        {message && (
+        {toast?.text && (
             <div
-                className="toast"
+                key={toast.id}
+                className={`toast${toast.closing ? ' closing' : ''}`}
                 role="status"
                 aria-live="polite"
-                onClick={() => setMessage('')}
+                onClick={() => setToast(prev => (prev ? { ...prev, closing: true } : null))}
             >
-              {message} ×
+              {toast.text}
             </div>
         )}
       </div>
