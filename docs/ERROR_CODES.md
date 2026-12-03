@@ -1,6 +1,6 @@
 # 前后端 Error Code 对照文档
 
-后端统一通过 `GlobalExceptionController` 返回如下错误体结构（参照 `qzk-identity` 规范）：
+后端统一通过 `GlobalExceptionController` 返回如下错误体结构：
 
 ```json
 {
@@ -30,8 +30,23 @@
 | `1007` | `ERROR1007` | `400` | 密码不满足 `^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{8,128}$` | 密码需为 8-128 位，且同时包含大写字母、小写字母和数字 | Password must be 8-128 characters and include uppercase, lowercase, and a number. |
 | `1008` | `ERROR1008` | `400` | 邮箱格式不合法或超过 120 字符 | 邮箱格式不正确 | Invalid email address format. |
 | `1009` | `ERROR1009` | `400` | 姓名/昵称超过 80 字符 | 姓名/昵称长度不能超过 80 个字符 | Display name must be at most 80 characters. |
-| `1010` | `ERROR1010` | `400` | 收货地址超过 300 字符 | 收货地址长度不能超过 300 个字符 | Shipping address must be at most 300 characters. |
+| `1010` | `ERROR1010` | `400` | 地址字段校验不通过 | 收货地址长度不能超过 300 个字符 | Shipping address must be at most 300 characters. |
 | `1047` | `ERROR1047` | `409` | 并发修改冲突（`ConcurrencyFailureException`） | 数据正在被更新，请稍后重试 | Concurrent modification detected. Please try again. |
+| `1101` | `ERROR1101` | `400` | 图片为空、超 8MB、类型非法或内容损坏 | 图片格式或大小不符合要求（仅支持 8MB 以内的 JPG/PNG/WEBP/GIF） | Invalid image file (JPG/PNG/WEBP/GIF up to 8MB only). |
+| `1102` | `ERROR1102` | `500` | 图片写入磁盘失败 | 保存图片失败，请稍后重试 | Failed to save image. Please try again later. |
+| `1201` | `ERROR1201` | `404`/`400` | 商品分类或父级分类不存在 | 商品分类不存在 | Category not found. |
+| `1202` | `ERROR1202` | `409` | 分类编码重复 | 分类编码已存在 | Category code already exists. |
+| `1203` | `ERROR1203` | `409` | 分类下仍有子分类或商品，禁止删除 | 该分类下仍有子分类或商品，无法删除 | Cannot delete category with existing subcategories or products. |
+| `1204` | `ERROR1204` | `400` | 分类层级自引用或循环 | 分类层级设置无效，请检查父级分类 | Invalid category hierarchy. |
+| `1301` | `ERROR1301` | `404`/`400` | 商品不存在 | 商品不存在 | Product not found. |
+| `1302` | `ERROR1302` | `400` | 下单商品已下架 | 所选商品已下架 | Selected product is currently unavailable. |
+| `1303` | `ERROR1303` | `409` | 下单或支付时商品库存不足 | 商品库存不足 | Insufficient product stock. |
+| `1401` | `ERROR1401` | `400` | DIY 设计稿为空 | DIY 方案不能为空 | Design items cannot be empty. |
+| `1402` | `ERROR1402` | `400` | DIY 方案 JSON 序列化失败 | DIY 方案数据格式错误 | Failed to process design data. |
+| `1501` | `ERROR1501` | `404` | 订单不存在 | 订单不存在 | Order not found. |
+| `1502` | `ERROR1502` | `400` | 订单已支付 | 该订单已支付，请勿重复支付 | This order has already been paid. |
+| `1503` | `ERROR1503` | `400` | 订单状态非 `PENDING`，不可支付 | 当前订单状态不可支付 | Current order status does not allow payment. |
+| `1504` | `ERROR1504` | `400` | 已支付订单不可直接取消 | 已支付订单无法直接取消 | Paid orders cannot be cancelled directly. |
 
 ## 注册字段前后端一致校验规则
 
