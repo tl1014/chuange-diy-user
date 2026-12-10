@@ -40,7 +40,7 @@ export function I18nProvider({ children }) {
 
     useEffect(() => {
         document.documentElement.lang = lang
-        document.title = lang === 'en' ? 'CHUANGE XIXI - DIY Bracelet' : '串个喜喜 - DIY 手串'
+        document.title = lang === 'en' ? 'Motif — Bespoke Bracelet Studio' : 'Motif — 手串定制与灵感空间'
     }, [lang])
 
     const t = useMemo(() => createTranslator(lang), [lang])

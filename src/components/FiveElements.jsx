@@ -3,9 +3,12 @@ import request from '../utils/request'
 import { API_ENDPOINTS } from '../config/api'
 import {
     ELEMENTS,
+    SHICHEN_OPTIONS,
+    TIMEZONE_OPTIONS,
     buildRecommendationPayload,
     calculateFiveElements,
     getBranchElementKey,
+    getDefaultTimezoneOffset,
     getStemElementKey,
     getTargetElements
 } from '../utils/fiveElementsCalc'
@@ -25,13 +28,13 @@ export default function FiveElements({
                                          onShowRecommendations
                                      }) {
     const { lang, t } = useI18n()
-    const [form, setForm] = useState({
+    const [form, setForm] = useState(() => ({
         date: '',
-        time: '12:00',
+        shichen: 'wu',
         timeUnknown: false,
-        city: '',
+        timezoneOffset: getDefaultTimezoneOffset(),
         gender: 'Prefer not to say'
-    })
+    }))
     const [result, setResult] = useState(null)
     const [products, setProducts] = useState([])
     const [error, setError] = useState('')
@@ -111,6 +114,24 @@ export default function FiveElements({
         .map(el => getElementLabel(el.key))
         .join(lang === 'en' ? ', ' : '、')
 
+    const resultShichenOption = result?.shichenKey
+        ? SHICHEN_OPTIONS.find(opt => opt.key === result.shichenKey)
+        : null
+    const resultTimezoneOption = result
+        ? TIMEZONE_OPTIONS.find(opt => opt.offsetMinutes === result.timezoneOffset)
+        : null
+    const resultBirthSummary = result
+        ? [
+            result.solarDateText || result.solarText,
+            result.timeUnknown
+                ? t('five.timeUnknownShort')
+                : (resultShichenOption ? (lang === 'en' ? resultShichenOption.enLabel : resultShichenOption.zhLabel) : '')
+        ].filter(Boolean).join(' · ')
+        : ''
+    const resultTimezoneLabel = resultTimezoneOption
+        ? (lang === 'en' ? resultTimezoneOption.enLabel : resultTimezoneOption.zhLabel)
+        : 'UTC+08:00'
+
     return (
         <div className="five-page">
             <section className="five-intro">
@@ -148,21 +169,31 @@ export default function FiveElements({
 
                     <label>
                         {t('five.labelBirthTime')}
-                        <input
-                            type="time"
-                            value={form.time}
+                        <select
+                            value={form.shichen}
                             disabled={form.timeUnknown}
-                            onChange={e => setForm(prev => ({ ...prev, time: e.target.value }))}
-                        />
+                            onChange={e => setForm(prev => ({ ...prev, shichen: e.target.value }))}
+                        >
+                            {SHICHEN_OPTIONS.map(opt => (
+                                <option key={opt.key} value={opt.key}>
+                                    {lang === 'en' ? opt.enLabel : opt.zhLabel}
+                                </option>
+                            ))}
+                        </select>
                     </label>
 
                     <label>
-                        {t('five.labelBirthPlace')}
-                        <input
-                            value={form.city}
-                            placeholder={t('five.placeholderBirthPlace')}
-                            onChange={e => setForm(prev => ({ ...prev, city: e.target.value }))}
-                        />
+                        {t('five.labelBirthTimezone')}
+                        <select
+                            value={form.timezoneOffset}
+                            onChange={e => setForm(prev => ({ ...prev, timezoneOffset: Number(e.target.value) }))}
+                        >
+                            {TIMEZONE_OPTIONS.map(opt => (
+                                <option key={opt.offsetMinutes} value={opt.offsetMinutes}>
+                                    {lang === 'en' ? opt.enLabel : opt.zhLabel}
+                                </option>
+                            ))}
+                        </select>
                     </label>
 
                     <label>
@@ -209,7 +240,7 @@ export default function FiveElements({
                                 <span>{t('five.step2Eyebrow')}</span>
                                 <h2>{t('five.step2Title')}</h2>
                             </div>
-                            <small>{result.solarText}</small>
+                            <small>{resultBirthSummary}</small>
                         </div>
 
                         <div className={`pillars${result.pillarCount === 3 ? ' three-pillars' : ''}`}>
@@ -234,11 +265,11 @@ export default function FiveElements({
 
                         <p className="day-master">
                             {t('five.gregorianBirthLabel')}
-                            {result.solarText}
+                            {resultBirthSummary}
                             <br />
                             {t('five.dayMasterLabel')}
                             <b>{result.dayMaster}</b> ({dayMasterName}) ·{' '}
-                            {form.city || t('five.birthPlaceFallback')}
+                            {resultTimezoneLabel}
                         </p>
 
                         {result.timeUnknown && <p className="method-note">{t('five.threePillarsNote')}</p>}

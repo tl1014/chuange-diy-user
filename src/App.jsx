@@ -22,6 +22,8 @@ import FiveElements from './components/FiveElements'
 import AuthPage from './components/AuthPage'
 import AccountCenter from './components/AccountCenter'
 import DesignSharePage from './components/DesignSharePage'
+import HomePage from './components/HomePage'
+import CommunityPage from './components/CommunityPage'
 import AppModal from './components/AppModal'
 import './styles/shop.css'
 
@@ -552,7 +554,7 @@ export default function App() {
     setWristCm(nextWrist)
     setSelected(validItems)
     setPositions(organized.ok ? organized.positions : initialPositions)
-    navigate('/')
+    navigate('/diy')
     setMessage(t('share.loadedToDiy'))
   }
 
@@ -583,7 +585,7 @@ export default function App() {
     if (!currentUser) {
       setSaveOpen(false)
       setMessage(t('messages.loginRequiredToSave'))
-      navigate('/login?redirect=/')
+      navigate('/login?redirect=/diy')
       return
     }
     setSubmitting(true)
@@ -682,7 +684,8 @@ export default function App() {
   })()
 
   const currentPath = location.pathname
-  const showHero = currentPath === '/' || currentPath === '/five-elements'
+  const showHero = currentPath === '/diy' || currentPath === '/five-elements'
+  const userInitial = (currentUser?.name || currentUser?.username || '').trim().charAt(0).toUpperCase()
 
   function handleLogout() {
     clearToken()
@@ -709,48 +712,61 @@ export default function App() {
   return (
       <div className="shop">
         <header>
-          <div className="brand" role="button" tabIndex={0} onClick={() => navigate('/')} onKeyDown={e => { if (e.key === 'Enter') navigate('/') }}>
-            <b>{t('common.brandName')}</b>
-            <small>{t('common.brandTagline')}</small>
+          <div className="header-left">
+            <div
+                className="brand"
+                role="button"
+                tabIndex={0}
+                aria-label={t('common.navHome')}
+                onClick={() => navigate('/')}
+                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') navigate('/') }}
+            >
+              <img src="/brand/motif-mark.svg" alt="" className="brand-mark" />
+              <img src="/brand/motif-wordmark.svg" alt={t('common.brandName')} className="brand-wordmark" />
+            </div>
+
+            <nav className="header-nav-links" aria-label="Primary">
+              <button
+                  type="button"
+                  className={`header-link-btn${currentPath === '/community' ? ' active' : ''}`}
+                  onClick={() => navigate('/community')}
+              >
+                {t('common.navCommunity')}
+              </button>
+              <button
+                  type="button"
+                  className={`header-link-btn${currentPath === '/five-elements' ? ' active' : ''}`}
+                  onClick={() => navigate('/five-elements')}
+              >
+                {t('common.navFive')}
+              </button>
+            </nav>
           </div>
 
-          <nav className="user-nav">
+          <nav className="user-nav" aria-label="User">
             <button
                 type="button"
-                className={currentPath === '/' ? 'active' : ''}
-                onClick={() => navigate('/')}
+                className={`nav-avatar-btn${currentPath.startsWith('/account') || currentPath === '/login' || currentPath === '/register' ? ' active' : ''}`}
+                onClick={() => navigate(currentUser ? '/account' : '/login')}
+                aria-label={t('common.navAccountAria')}
+                title={currentUser ? (currentUser.name || currentUser.username) : t('common.navLogin')}
+            >
+              {currentUser ? (
+                  userInitial || 'U'
+              ) : (
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4.5 20c1.4-3.6 4.2-5.5 7.5-5.5s6.1 1.9 7.5 5.5" />
+                  </svg>
+              )}
+            </button>
+            <button
+                type="button"
+                className={`nav-diy-btn${currentPath === '/diy' ? ' active' : ''}`}
+                onClick={() => navigate('/diy')}
             >
               {t('common.navDiy')}
             </button>
-            <button
-                type="button"
-                className={currentPath === '/five-elements' ? 'active' : ''}
-                onClick={() => navigate('/five-elements')}
-            >
-              {t('common.navFive')}
-            </button>
-            {currentUser ? (
-                <>
-                  <button
-                      type="button"
-                      className={currentPath.startsWith('/account') ? 'active' : ''}
-                      onClick={() => navigate('/account')}
-                  >
-                    {currentUser.name || currentUser.username}
-                  </button>
-                  <button type="button" onClick={handleLogout}>
-                    {t('common.navLogout')}
-                  </button>
-                </>
-            ) : (
-                <button
-                    type="button"
-                    className={currentPath === '/login' || currentPath === '/register' ? 'active' : ''}
-                    onClick={() => navigate('/login')}
-                >
-                  {t('common.navLogin')}
-                </button>
-            )}
             <button
                 type="button"
                 className="lang-toggle"
@@ -773,6 +789,18 @@ export default function App() {
         <Routes>
           <Route
               path="/"
+              element={
+                <HomePage
+                    onPickProductToDiy={product => {
+                      navigate('/diy')
+                      handleAddProduct(product)
+                    }}
+                />
+              }
+          />
+
+          <Route
+              path="/diy"
               element={
                 <main>
                   <ProductCatalog
@@ -826,7 +854,7 @@ export default function App() {
                       onOpenSave={() => {
                         if (!currentUser) {
                           setMessage(t('messages.loginRequiredToSave'))
-                          navigate('/login?redirect=/')
+                          navigate('/login?redirect=/diy')
                           return
                         }
                         setSaveOpen(true)
@@ -839,11 +867,16 @@ export default function App() {
           />
 
           <Route
+              path="/community"
+              element={<CommunityPage />}
+          />
+
+          <Route
               path="/five-elements"
               element={
                 <FiveElements
                     onUseProduct={product => {
-                      navigate('/')
+                      navigate('/diy')
                       handleAddProduct(product)
                     }}
                     onRecommendationReady={payload => setFiveRecommendation(payload)}
@@ -853,7 +886,7 @@ export default function App() {
                       setActiveMainCategory(null)
                       setKeyword('')
                       setPage(0)
-                      navigate('/')
+                      navigate('/diy')
                       loadProducts({
                         nextCategoryId: null,
                         nextKeyword: '',
@@ -877,7 +910,7 @@ export default function App() {
                         user={currentUser}
                         onAuthSuccess={handleAuthSuccess}
                         onLogout={handleLogout}
-                        onBackToDiy={() => navigate('/')}
+                        onBackToDiy={() => navigate('/diy')}
                     />
                 )
               }
@@ -895,7 +928,7 @@ export default function App() {
                         user={currentUser}
                         onAuthSuccess={handleAuthSuccess}
                         onLogout={handleLogout}
-                        onBackToDiy={() => navigate('/')}
+                        onBackToDiy={() => navigate('/diy')}
                     />
                 )
               }
@@ -907,6 +940,7 @@ export default function App() {
                 !authReady ? null : currentUser ? (
                     <AccountCenter
                         user={currentUser}
+                        onUserChange={setCurrentUser}
                         onLogout={handleLogout}
                         onLoadDesign={handleLoadDesignToBoard}
                         onNotify={setMessage}

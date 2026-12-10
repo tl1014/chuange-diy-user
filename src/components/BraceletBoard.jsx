@@ -347,7 +347,7 @@ export default function BraceletBoard({
                 />
 
                 <div className="center">
-                    <b>串个喜喜</b>
+                    <b>Motif</b>
                     <small>MY BRACELET</small>
                 </div>
 

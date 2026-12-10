@@ -327,7 +327,7 @@ async function renderBoardDesignCanvas({
     ctx.textAlign = 'center'
     ctx.fillStyle = '#8c6b52'
     ctx.font = '18px Georgia, serif'
-    ctx.fillText('串个喜喜', w / 2, h / 2 - 2)
+    ctx.fillText('Motif', w / 2, h / 2 - 2)
     ctx.font = '8px Arial, sans-serif'
     ctx.fillText('MY BRACELET', w / 2, h / 2 + 14)
 

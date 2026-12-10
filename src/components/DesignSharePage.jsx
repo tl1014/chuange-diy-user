@@ -83,7 +83,7 @@ export default function DesignSharePage({ onLoadDesign, onNotify }) {
             <div className="share-page">
                 <div className="share-state">
                     <p>{error || t('share.notFound')}</p>
-                    <button type="button" className="share-primary-btn" onClick={() => navigate('/')}>
+                    <button type="button" className="share-primary-btn" onClick={() => navigate('/diy')}>
                         {t('auth.btnBackToDiy')}
                     </button>
                 </div>
