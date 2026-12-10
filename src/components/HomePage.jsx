@@ -2,20 +2,23 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import request from '../utils/request'
 import { API_ENDPOINTS } from '../config/api'
-import { productSizeLabel } from '../utils/braceletGeometry'
 import { useI18n } from '../i18n/I18nContext'
+import FinishedProductModal from './FinishedProductModal'
 import '../styles/home.css'
 
-export default function HomePage({ onPickProductToDiy }) {
+export default function HomePage({ onBuyFinishedProduct }) {
     const { lang, t } = useI18n()
     const navigate = useNavigate()
     const [featured, setFeatured] = useState([])
     const [loading, setLoading] = useState(true)
+    const [activeProduct, setActiveProduct] = useState(null)
 
     useEffect(() => {
         let active = true
         request
-            .get(API_ENDPOINTS.PRODUCTS, { params: { page: 0, size: 8 } })
+            .get(API_ENDPOINTS.PRODUCTS, {
+                params: { productType: 'FINISHED_PRODUCT', page: 0, size: 8 }
+            })
             .then(res => {
                 if (!active) return
                 const list = Array.isArray(res.data?.content) ? res.data.content : []
@@ -124,7 +127,7 @@ export default function HomePage({ onPickProductToDiy }) {
                 </div>
             </section>
 
-            {/* 精选商品展示（对应草图中间“商品”区块） */}
+            {/* 精选成品展示（独立上架的成品单品，可直接下单，不进 DIY 画板） */}
             <section className="home-section" id="featured-products">
                 <div className="home-section-head">
                     <div>
@@ -132,13 +135,6 @@ export default function HomePage({ onPickProductToDiy }) {
                         <h2>{t('home.productsTitle')}</h2>
                         <p>{t('home.productsSubtitle')}</p>
                     </div>
-                    <button
-                        type="button"
-                        className="home-link-action"
-                        onClick={() => navigate('/diy')}
-                    >
-                        {t('home.btnExploreAll')} →
-                    </button>
                 </div>
 
                 {loading ? (
@@ -149,20 +145,19 @@ export default function HomePage({ onPickProductToDiy }) {
                     <div className="home-products-grid">
                         {featured.map(product => {
                             const displayName = lang === 'en' && product.nameEn ? product.nameEn : product.name
-                            const elLabel = product.elementType
-                                ? t(`elements.${product.elementType}`)
-                                : t('catalog.unclassified')
+                            const badgeText = product.categoryName
+                                || (product.elementType ? t(`elements.${product.elementType}`) : '')
                             return (
                                 <article
                                     key={product.id}
                                     className="home-product-card"
-                                    onClick={() => onPickProductToDiy?.(product)}
+                                    onClick={() => setActiveProduct(product)}
                                     role="button"
                                     tabIndex={0}
                                     onKeyDown={e => {
                                         if (e.key === 'Enter' || e.key === ' ') {
                                             e.preventDefault()
-                                            onPickProductToDiy?.(product)
+                                            setActiveProduct(product)
                                         }
                                     }}
                                 >
@@ -170,16 +165,18 @@ export default function HomePage({ onPickProductToDiy }) {
                                         {product.imageUrl ? (
                                             <img src={product.imageUrl} alt={displayName} loading="lazy" />
                                         ) : (
-                                            <span>{elLabel}</span>
+                                            <span>{badgeText || 'Motif'}</span>
                                         )}
-                                        <small>{t('catalog.elementBadge', { el: elLabel })}</small>
+                                        {badgeText && <small>{badgeText}</small>}
                                     </div>
                                     <div className="home-product-body">
                                         <b>{displayName}</b>
-                                        <small>{productSizeLabel(product, lang)} · {product.weight || 0}g</small>
+                                        <small className="home-product-summary">
+                                            {product.description || t('home.productModal.defaultDesc')}
+                                        </small>
                                         <div className="home-product-foot">
                                             <strong>¥{Number(product.price || 0).toFixed(2)}</strong>
-                                            <span>{t('home.btnTryInDiy')}</span>
+                                            <span>{t('home.btnViewProduct')}</span>
                                         </div>
                                     </div>
                                 </article>
@@ -189,7 +186,7 @@ export default function HomePage({ onPickProductToDiy }) {
                 )}
             </section>
 
-            {/* 上线以后的私人定制（对应草图底部区块） */}
+            {/* 上线以后的私人定制（纯预告展示，不做预约表单） */}
             <section className="home-section">
                 <div className="home-bespoke-banner">
                     <div className="home-bespoke-mark" aria-hidden="true">
@@ -216,6 +213,15 @@ export default function HomePage({ onPickProductToDiy }) {
                     </div>
                 </div>
             </section>
+
+            <FinishedProductModal
+                product={activeProduct}
+                onClose={() => setActiveProduct(null)}
+                onBuyNow={(product, quantity) => {
+                    setActiveProduct(null)
+                    onBuyFinishedProduct?.(product, quantity)
+                }}
+            />
         </div>
     )
 }

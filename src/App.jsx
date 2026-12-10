@@ -24,6 +24,7 @@ import AccountCenter from './components/AccountCenter'
 import DesignSharePage from './components/DesignSharePage'
 import HomePage from './components/HomePage'
 import CommunityPage from './components/CommunityPage'
+import PaymentResultPage from './components/PaymentResultPage'
 import AppModal from './components/AppModal'
 import './styles/shop.css'
 
@@ -56,6 +57,7 @@ export default function App() {
   const [modalBusy, setModalBusy] = useState(false)
   const [saveOpen, setSaveOpen] = useState(false)
   const [checkoutOpen, setCheckoutOpen] = useState(false)
+  const [directOrderDraft, setDirectOrderDraft] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [imageSizes, setImageSizes] = useState({})
   const [transparentImages, setTransparentImages] = useState({})
@@ -137,6 +139,7 @@ export default function App() {
     setLoading(true)
 
     const params = {
+      productType: 'DIY_MATERIAL',
       page: resolvedPage,
       size: CATALOG_PAGE_SIZE
     }
@@ -611,50 +614,58 @@ export default function App() {
 
   async function handleConfirmOrder(checkoutData) {
     if (submitting) return
+    if (!currentUser) {
+      setCheckoutOpen(false)
+      setDirectOrderDraft(null)
+      setMessage(t('messages.loginRequiredToOrder'))
+      navigate('/login?redirect=/diy')
+      return
+    }
     setSubmitting(true)
     try {
-      const designImageUrl = await uploadCurrentDesignImage()
+      let orderPayload
+      if (directOrderDraft?.product) {
+        orderPayload = {
+          ...checkoutData,
+          items: [
+            {
+              productId: directOrderDraft.product.id,
+              quantity: directOrderDraft.quantity || 1
+            }
+          ]
+        }
+      } else {
+        const designImageUrl = await uploadCurrentDesignImage()
+        orderPayload = {
+          ...checkoutData,
+          items: buildGroupedItems(),
+          wristCm,
+          designItems: buildDesignItems(),
+          designImageUrl
+        }
+      }
+
       const order = await request
-          .post(API_ENDPOINTS.ORDERS, {
-            ...checkoutData,
-            items: buildGroupedItems(),
-            wristCm,
-            designItems: buildDesignItems(),
-            designImageUrl
-          })
+          .post(API_ENDPOINTS.ORDERS, orderPayload)
+          .then(r => r.data)
+
+      const session = await request
+          .post(API_ENDPOINTS.PAYMENT_CHECKOUT(order.id))
           .then(r => r.data)
 
       setCheckoutOpen(false)
-      setModalConfig({
-        title: t('modal.confirmPayTitle'),
-        message: t('messages.confirmOrderCreated', {
-          orderNo: order.orderNo,
-          price: Number(order.totalPrice).toFixed(2)
-        }),
-        confirmText: t('modal.btnPayNow'),
-        cancelText: t('modal.btnPayLater'),
-        tone: 'default',
-        showCancel: true,
-        onConfirm: async () => {
-          setModalBusy(true)
-          try {
-            const paid = await request.post(API_ENDPOINTS.ORDER_PAY(order.id)).then(r => r.data)
-            setModalConfig(null)
-            setMessage(t('messages.orderPaid', { orderNo: paid.orderNo }))
-            handleClear(false)
-            await loadProducts()
-          } catch (err) {
-            setModalConfig(null)
-            setMessage(t('messages.orderFailed', { err: getErrorMessage(err, t('messages.requestFailed'), t) }))
-          } finally {
-            setModalBusy(false)
-          }
-        },
-        onCancel: () => {
-          setModalConfig(null)
-          setMessage(t('messages.orderPending', { orderNo: order.orderNo }))
+      setDirectOrderDraft(null)
+      const checkoutUrl = session?.checkoutUrl
+      if (checkoutUrl) {
+        if (checkoutUrl.startsWith(window.location.origin)) {
+          const relative = checkoutUrl.slice(window.location.origin.length) || '/payment/result'
+          navigate(relative)
+        } else {
+          window.location.assign(checkoutUrl)
         }
-      })
+      } else {
+        navigate(`/payment/result?orderId=${order.id}`)
+      }
     } catch (e) {
       setMessage(t('messages.orderFailed', { err: getErrorMessage(e, t('messages.requestFailed'), t) }))
     } finally {
@@ -791,9 +802,14 @@ export default function App() {
               path="/"
               element={
                 <HomePage
-                    onPickProductToDiy={product => {
-                      navigate('/diy')
-                      handleAddProduct(product)
+                    onBuyFinishedProduct={(product, quantity) => {
+                      if (!currentUser) {
+                        setMessage(t('messages.loginRequiredToOrder'))
+                        navigate('/login?redirect=/')
+                        return
+                      }
+                      setDirectOrderDraft({ product, quantity })
+                      setCheckoutOpen(true)
                     }}
                 />
               }
@@ -859,7 +875,15 @@ export default function App() {
                         }
                         setSaveOpen(true)
                       }}
-                      onOpenCheckout={() => setCheckoutOpen(true)}
+                      onOpenCheckout={() => {
+                        if (!currentUser) {
+                          setMessage(t('messages.loginRequiredToOrder'))
+                          navigate('/login?redirect=/diy')
+                          return
+                        }
+                        setDirectOrderDraft(null)
+                        setCheckoutOpen(true)
+                      }}
                       onNotify={setMessage}
                   />
                 </main>
@@ -868,7 +892,27 @@ export default function App() {
 
           <Route
               path="/community"
-              element={<CommunityPage />}
+              element={
+                <CommunityPage
+                    user={currentUser}
+                    onLoadDesign={handleLoadDesignToBoard}
+                    onNotify={setMessage}
+                    onRequestConfirm={cfg =>
+                        setModalConfig({
+                          ...cfg,
+                          onConfirm: async () => {
+                            setModalBusy(true)
+                            try {
+                              await cfg.onConfirm?.()
+                            } finally {
+                              setModalBusy(false)
+                              setModalConfig(null)
+                            }
+                          }
+                        })
+                    }
+                />
+              }
           />
 
           <Route
@@ -975,6 +1019,23 @@ export default function App() {
               }
           />
 
+          <Route
+              path="/payment/result"
+              element={
+                !authReady ? null : currentUser ? (
+                    <PaymentResultPage
+                        onNotify={setMessage}
+                        onOrderPaid={() => {
+                          handleClear(false)
+                          loadProducts()
+                        }}
+                    />
+                ) : (
+                    <Navigate to="/login" replace />
+                )
+              }
+          />
+
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
 
@@ -990,11 +1051,34 @@ export default function App() {
 
         <CheckoutModal
             open={checkoutOpen}
-            selectedCount={selected.length}
-            selectedSummary={selectedSummary}
-            totalPrice={totalPrice}
+            user={currentUser}
+            selectedCount={directOrderDraft ? directOrderDraft.quantity : selected.length}
+            selectedSummary={
+              directOrderDraft
+                  ? [
+                      {
+                        productId: directOrderDraft.product.id,
+                        name:
+                            lang === 'en' && directOrderDraft.product.nameEn
+                                ? directOrderDraft.product.nameEn
+                                : directOrderDraft.product.name,
+                        quantity: directOrderDraft.quantity,
+                        unitPrice: Number(directOrderDraft.product.price || 0),
+                        subtotal: Number(directOrderDraft.product.price || 0) * directOrderDraft.quantity
+                      }
+                    ]
+                  : selectedSummary
+            }
+            totalPrice={
+              directOrderDraft
+                  ? Number(directOrderDraft.product.price || 0) * directOrderDraft.quantity
+                  : totalPrice
+            }
             submitting={submitting}
-            onClose={() => setCheckoutOpen(false)}
+            onClose={() => {
+              setCheckoutOpen(false)
+              setDirectOrderDraft(null)
+            }}
             onNotify={setMessage}
             onConfirm={handleConfirmOrder}
         />

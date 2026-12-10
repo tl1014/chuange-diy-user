@@ -47,6 +47,10 @@ export default function AccountCenter({
 
     const [orders, setOrders] = useState([])
     const [ordersLoaded, setOrdersLoaded] = useState(false)
+    const [activeOrder, setActiveOrder] = useState(null)
+
+    const [replies, setReplies] = useState([])
+    const [repliesLoaded, setRepliesLoaded] = useState(false)
 
     const refreshProfile = useCallback(async () => {
         try {
@@ -107,6 +111,19 @@ export default function AccountCenter({
                     onNotify?.(getErrorMessage(err, t('messages.requestFailed'), t))
                     setOrdersLoaded(true)
                 })
+        } else if (activeTab === 'replies') {
+            request
+                .get(API_ENDPOINTS.COMMUNITY_REPLIES_MINE)
+                .then(res => {
+                    if (!active) return
+                    setReplies(Array.isArray(res.data) ? res.data : [])
+                    setRepliesLoaded(true)
+                })
+                .catch(err => {
+                    if (!active) return
+                    onNotify?.(getErrorMessage(err, t('messages.requestFailed'), t))
+                    setRepliesLoaded(true)
+                })
         }
         return () => {
             active = false
@@ -115,6 +132,7 @@ export default function AccountCenter({
 
     const designsLoading = activeTab === 'designs' && !designsLoaded
     const ordersLoading = activeTab === 'orders' && !ordersLoaded
+    const repliesLoading = activeTab === 'replies' && !repliesLoaded
 
     function switchTab(tab) {
         setSearchParams({ tab }, { replace: true })
@@ -239,6 +257,22 @@ export default function AccountCenter({
             onNotify?.(getErrorMessage(err, t('messages.requestFailed'), t))
         } finally {
             setPwdSaving(false)
+        }
+    }
+
+    async function handlePayOrder(order) {
+        try {
+            const res = await request.post(API_ENDPOINTS.PAYMENT_CHECKOUT(order.id))
+            const checkoutUrl = res.data?.checkoutUrl
+            if (checkoutUrl) {
+                if (checkoutUrl.startsWith(window.location.origin)) {
+                    navigate(checkoutUrl.slice(window.location.origin.length) || `/payment/result?orderId=${order.id}`)
+                } else {
+                    window.location.assign(checkoutUrl)
+                }
+            }
+        } catch (err) {
+            onNotify?.(getErrorMessage(err, t('messages.requestFailed'), t))
         }
     }
 
@@ -587,31 +621,180 @@ export default function AccountCenter({
                             <div className="account-empty">{t('account.emptyOrders')}</div>
                         ) : (
                             <div className="account-order-list">
-                                {orders.map(order => (
-                                    <article key={order.id} className="account-order-item">
-                                        <div className="account-order-top">
-                                            <b>{order.orderNo}</b>
-                                            <span className={`order-status status-${String(order.status || '').toLowerCase()}`}>
-                                                {order.status}
-                                            </span>
-                                        </div>
-                                        <div className="account-order-meta">
-                                            <span>{order.address || '—'}</span>
-                                            <strong>¥{Number(order.totalPrice || 0).toFixed(2)}</strong>
-                                        </div>
-                                        {Array.isArray(order.items) && order.items.length > 0 && (
-                                            <div className="account-order-lines">
-                                                {order.items.map((line, idx) => (
-                                                    <small key={`${order.id}-${line.productId}-${idx}`}>
-                                                        {line.productName} × {line.quantity}
-                                                    </small>
-                                                ))}
+                                {orders.map(order => {
+                                    const previewUrl = order.designImageUrl || order.items?.[0]?.imageUrl || ''
+                                    return (
+                                        <article key={order.id} className="account-order-item">
+                                            <div className="account-order-row">
+                                                <button
+                                                    type="button"
+                                                    className="account-order-thumb"
+                                                    onClick={() => setActiveOrder(order)}
+                                                    aria-label={t('account.btnViewOrderDetail')}
+                                                >
+                                                    {previewUrl ? (
+                                                        <img src={previewUrl} alt={order.orderNo} loading="lazy" />
+                                                    ) : (
+                                                        <span>{t('account.noPreview')}</span>
+                                                    )}
+                                                </button>
+
+                                                <div className="account-order-content">
+                                                    <div className="account-order-top">
+                                                        <b>{order.orderNo}</b>
+                                                        <span className={`order-status status-${String(order.status || '').toLowerCase()}`}>
+                                                            {order.status}
+                                                        </span>
+                                                    </div>
+                                                    <div className="account-order-meta">
+                                                        <span>{order.address || '—'}</span>
+                                                        <strong>¥{Number(order.totalPrice || 0).toFixed(2)}</strong>
+                                                    </div>
+                                                    {Array.isArray(order.items) && order.items.length > 0 && (
+                                                        <div className="account-order-lines">
+                                                            {order.items.map((line, idx) => (
+                                                                <small key={`${order.id}-${line.productId}-${idx}`}>
+                                                                    {line.productName} × {line.quantity}
+                                                                </small>
+                                                            ))}
+                                                        </div>
+                                                    )}
+                                                    <div className="account-design-actions">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setActiveOrder(order)}
+                                                        >
+                                                            {t('account.btnViewOrderDetail')}
+                                                        </button>
+                                                        {order.status === 'PENDING' && (
+                                                            <button
+                                                                type="button"
+                                                                className="primary"
+                                                                onClick={() => handlePayOrder(order)}
+                                                            >
+                                                                {t('account.btnPayOrder')}
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                </div>
                                             </div>
-                                        )}
-                                    </article>
-                                ))}
+                                        </article>
+                                    )
+                                })}
                             </div>
                         )}
+                    </div>
+                )}
+
+                {activeOrder && (
+                    <div
+                        className="checkout-mask"
+                        onClick={e => {
+                            if (e.target === e.currentTarget) setActiveOrder(null)
+                        }}
+                    >
+                        <section className="order-detail-modal" role="dialog" aria-modal="true" aria-labelledby="order-detail-title">
+                            <button
+                                type="button"
+                                className="checkout-close"
+                                aria-label={t('common.close')}
+                                onClick={() => setActiveOrder(null)}
+                            >
+                                ×
+                            </button>
+
+                            <div className="order-detail-head">
+                                <div>
+                                    <span className="account-eyebrow">{t('account.orderDetailTitle')}</span>
+                                    <h3 id="order-detail-title">{activeOrder.orderNo}</h3>
+                                </div>
+                                <span className={`order-status status-${String(activeOrder.status || '').toLowerCase()}`}>
+                                    {activeOrder.status}
+                                </span>
+                            </div>
+
+                            {(activeOrder.designImageUrl || activeOrder.items?.[0]?.imageUrl) && (
+                                <div className="order-detail-preview">
+                                    <img
+                                        src={activeOrder.designImageUrl || activeOrder.items?.[0]?.imageUrl}
+                                        alt={activeOrder.orderNo}
+                                    />
+                                </div>
+                            )}
+
+                            <dl className="account-profile-list order-detail-meta">
+                                {activeOrder.createdAt && (
+                                    <div>
+                                        <dt>{t('account.orderCreatedAtLabel')}</dt>
+                                        <dd>{String(activeOrder.createdAt).replace('T', ' ').slice(0, 19)}</dd>
+                                    </div>
+                                )}
+                                {activeOrder.paidAt && (
+                                    <div>
+                                        <dt>{t('account.orderPaidAtLabel')}</dt>
+                                        <dd>{String(activeOrder.paidAt).replace('T', ' ').slice(0, 19)}</dd>
+                                    </div>
+                                )}
+                                {activeOrder.wristCm != null && (
+                                    <div>
+                                        <dt>{t('account.orderWristLabel')}</dt>
+                                        <dd>{Number(activeOrder.wristCm).toFixed(1)} cm</dd>
+                                    </div>
+                                )}
+                                <div>
+                                    <dt>{t('payment.providerLabel')}</dt>
+                                    <dd>{activeOrder.paymentProvider || activeOrder.paymentMethod || '—'}</dd>
+                                </div>
+                                <div>
+                                    <dt>{t('payment.recipientLabel')}</dt>
+                                    <dd>{[activeOrder.name, activeOrder.phone, activeOrder.address].filter(Boolean).join(' · ') || '—'}</dd>
+                                </div>
+                            </dl>
+
+                            {Array.isArray(activeOrder.items) && activeOrder.items.length > 0 && (
+                                <div className="order-detail-items">
+                                    <h4>{t('account.orderItemsTitle')}</h4>
+                                    {activeOrder.items.map((line, idx) => (
+                                        <div key={`${activeOrder.id}-${line.productId}-${idx}`} className="order-detail-item-row">
+                                            <div className="order-detail-item-left">
+                                                {line.imageUrl && (
+                                                    <img src={line.imageUrl} alt={line.productName} />
+                                                )}
+                                                <span>
+                                                    {line.productName} <small>× {line.quantity}</small>
+                                                </span>
+                                            </div>
+                                            <strong>
+                                                ¥{(Number(line.unitPrice || 0) * Number(line.quantity || 0)).toFixed(2)}
+                                            </strong>
+                                        </div>
+                                    ))}
+                                    <div className="order-detail-total">
+                                        <span>{t('payment.amountLabel')}</span>
+                                        <b>¥{Number(activeOrder.totalPrice || 0).toFixed(2)}</b>
+                                    </div>
+                                </div>
+                            )}
+
+                            <div className="account-form-actions">
+                                {activeOrder.status === 'PENDING' && (
+                                    <button
+                                        type="button"
+                                        className="account-primary-btn"
+                                        onClick={() => handlePayOrder(activeOrder)}
+                                    >
+                                        {t('account.btnPayOrder')}
+                                    </button>
+                                )}
+                                <button
+                                    type="button"
+                                    className="account-ghost-btn"
+                                    onClick={() => setActiveOrder(null)}
+                                >
+                                    {t('common.close')}
+                                </button>
+                            </div>
+                        </section>
                     </div>
                 )}
 
@@ -621,7 +804,63 @@ export default function AccountCenter({
                             <h3>{t('account.tabReplies')}</h3>
                             <p>{t('account.repliesSubtitle')}</p>
                         </div>
-                        <div className="account-empty">{t('account.emptyReplies')}</div>
+
+                        {repliesLoading ? (
+                            <div className="account-empty">{t('catalog.loading')}</div>
+                        ) : !replies.length ? (
+                            <div className="account-empty">
+                                <p>{t('account.emptyReplies')}</p>
+                                <button
+                                    type="button"
+                                    className="account-primary-btn"
+                                    onClick={() => navigate('/community')}
+                                >
+                                    {t('common.navCommunity')}
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="account-order-list">
+                                {replies.map(reply => (
+                                    <article key={reply.id} className="account-order-item">
+                                        <div className="account-order-row">
+                                            {reply.postImageUrl && (
+                                                <button
+                                                    type="button"
+                                                    className="account-order-thumb"
+                                                    onClick={() => navigate(`/community?postId=${reply.postId}`)}
+                                                >
+                                                    <img src={reply.postImageUrl} alt={reply.postTitle} loading="lazy" />
+                                                </button>
+                                            )}
+                                            <div className="account-order-content">
+                                                <div className="account-order-top">
+                                                    <b>{reply.authorName}</b>
+                                                    <small>
+                                                        {reply.createdAt ? String(reply.createdAt).replace('T', ' ').slice(0, 16) : ''}
+                                                    </small>
+                                                </div>
+                                                <div className="account-order-meta">
+                                                    <span>{reply.postTitle}</span>
+                                                </div>
+                                                {reply.parentContent && (
+                                                    <p className="account-reply-quote">“{reply.parentContent}”</p>
+                                                )}
+                                                <p className="account-reply-body">{reply.content}</p>
+                                                <div className="account-design-actions">
+                                                    <button
+                                                        type="button"
+                                                        className="primary"
+                                                        onClick={() => navigate(`/community?postId=${reply.postId}`)}
+                                                    >
+                                                        {t('community.btnGoToPost')}
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </article>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 )}
             </section>

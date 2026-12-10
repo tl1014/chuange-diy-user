@@ -52,7 +52,7 @@ export default function FiveElements({
         let active = true
         request
             .get(API_ENDPOINTS.PRODUCTS, {
-                params: { elementTypes: targetKeysParam, page: 0, size: 12 }
+                params: { productType: 'DIY_MATERIAL', elementTypes: targetKeysParam, page: 0, size: 12 }
             })
             .then(res => {
                 if (!active) return

@@ -931,6 +931,7 @@ main {
 }
 
 .checkout-panel input,
+.checkout-panel select,
 .checkout-panel textarea {
     display: block;
     width: 100%;
@@ -948,10 +949,114 @@ main {
 }
 
 .checkout-panel input:focus,
+.checkout-panel select:focus,
 .checkout-panel textarea:focus {
     outline: 2px solid var(--border-warm);
     border-color: var(--walnut-light);
     background: var(--bg-surface);
+}
+
+.checkout-panel-wide {
+    width: min(560px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.checkout-address-preview {
+    margin: 14px 0;
+    padding: 14px 16px;
+    border: 1px solid var(--border-warm);
+    border-radius: 12px;
+    background: var(--bg-card);
+}
+
+.checkout-address-preview-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.checkout-address-preview-head b {
+    font-size: 14px;
+    color: var(--walnut-deep);
+}
+
+.checkout-address-badge {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--walnut-deep);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.checkout-address-preview-phone {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.checkout-address-preview-line {
+    margin: 6px 0 0 !important;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--walnut-mid);
+}
+
+.checkout-phone-wrap {
+    margin: 14px 0;
+}
+
+.address-fields-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.address-fields-group > label,
+.address-fields-row > label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    font-size: 13px;
+    color: var(--walnut-mid);
+}
+
+.address-fields-group input,
+.address-fields-group select {
+    width: 100%;
+    margin-top: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--border-warm);
+    border-radius: 10px;
+    background: var(--bg-card);
+    color: var(--walnut-deep);
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.address-fields-row.three {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.checkout-panel label.has-error input,
+.checkout-panel label.has-error select,
+.address-fields-group label.has-error input,
+.address-fields-group label.has-error select {
+    border-color: #c24130;
+    background: #fff7f6;
+}
+
+.checkout-panel .field-error-text,
+.address-fields-group .field-error-text {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    color: #c24130;
 }
 
 .checkout-close {
@@ -1200,5 +1305,9 @@ textarea:focus-visible {
 
     .user-nav button.nav-diy-btn {
         padding: 7px 12px;
+    }
+
+    .address-fields-row.three {
+        grid-template-columns: 1fr;
     }
 }

@@ -24,5 +24,14 @@ export const API_ENDPOINTS = {
     DESIGN_SHARE: shareCode => `/api/designs/share/${shareCode}`,
     ORDERS: '/api/orders',
     ORDERS_MINE: '/api/orders/mine',
-    ORDER_PAY: id => `/api/orders/${id}/pay`
+    ORDER_PAY: id => `/api/orders/${id}/pay`,
+    PAYMENT_CHECKOUT: orderId => `/api/payments/checkout/${orderId}`,
+    PAYMENT_STATUS: orderId => `/api/payments/status/${orderId}`,
+    PAYMENT_MOCK_COMPLETE: orderId => `/api/payments/mock/${orderId}/complete`,
+    COMMUNITY_POSTS: '/api/community/posts',
+    COMMUNITY_POST_BY_ID: id => `/api/community/posts/${id}`,
+    COMMUNITY_POST_LIKE: id => `/api/community/posts/${id}/like`,
+    COMMUNITY_POST_COMMENTS: id => `/api/community/posts/${id}/comments`,
+    COMMUNITY_COMMENT_BY_ID: id => `/api/community/comments/${id}`,
+    COMMUNITY_REPLIES_MINE: '/api/community/replies/mine'
 }

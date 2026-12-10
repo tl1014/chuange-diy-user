@@ -36,7 +36,15 @@ export const ERROR_CODE_I18N_MAP = {
     1501: 'errors.code_1501',
     1502: 'errors.code_1502',
     1503: 'errors.code_1503',
-    1504: 'errors.code_1504'
+    1504: 'errors.code_1504',
+    1505: 'errors.code_1505',
+    1506: 'errors.code_1506',
+    1507: 'errors.code_1507',
+    1508: 'errors.code_1508',
+    1601: 'errors.code_1601',
+    1602: 'errors.code_1602',
+    1603: 'errors.code_1603',
+    1604: 'errors.code_1604'
 }
 
 export function getErrorCodeI18nKey(code) {

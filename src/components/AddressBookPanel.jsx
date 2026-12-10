@@ -1,27 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { getCountries } from 'libphonenumber-js'
 import request, { getErrorMessage } from '../utils/request'
 import { API_ENDPOINTS } from '../config/api'
 import { isValidDisplayName, isValidPhoneNumber } from '../utils/validators'
+import { formatAddressLines, validateAddressFields } from '../utils/addressUtils'
 import { useI18n } from '../i18n/I18nContext'
 import PhoneInput from './PhoneInput'
-
-const PROVINCE_REGEX = /^[A-Za-z0-9\u4e00-\u9fa5 -]{1,20}$/
-
-function buildCountryList(lang) {
-    let display = null
-    try {
-        display = new Intl.DisplayNames([lang], { type: 'region' })
-    } catch {
-        // fallback to ISO code
-    }
-    return getCountries()
-        .map(iso => ({
-            code: iso,
-            label: display?.of(iso) ? `${display.of(iso)} (${iso})` : iso
-        }))
-        .sort((a, b) => a.label.localeCompare(b.label, lang))
-}
+import AddressFields from './AddressFields'
 
 function emptyForm(type) {
     return {
@@ -36,27 +20,13 @@ function emptyForm(type) {
         provinceCode: '',
         postalCode: '',
         countryCode: 'CN',
-        isDefault: false
+        isDefault: false,
+        alsoAddToOtherType: false
     }
 }
 
-function formatAddressLines(addr) {
-    if (!addr) return ''
-    const parts = [
-        addr.addressLine1,
-        addr.addressLine2,
-        addr.city,
-        addr.provinceCode,
-        addr.postalCode,
-        addr.countryCode
-    ]
-        .map(v => (v ? String(v).trim() : ''))
-        .filter(Boolean)
-    return parts.join(', ')
-}
-
 export default function AddressBookPanel({ onNotify, onRequestConfirm, onAddressesChanged }) {
-    const { lang, t } = useI18n()
+    const { t } = useI18n()
     const [activeType, setActiveType] = useState('SHIPPING')
     const [addresses, setAddresses] = useState([])
     const [loaded, setLoaded] = useState(false)
@@ -66,8 +36,6 @@ export default function AddressBookPanel({ onNotify, onRequestConfirm, onAddress
     const [form, setForm] = useState(() => emptyForm('SHIPPING'))
     const [fieldErrors, setFieldErrors] = useState({})
     const [saving, setSaving] = useState(false)
-
-    const countryOptions = useMemo(() => buildCountryList(lang), [lang])
 
     const refreshAddresses = useCallback(async () => {
         try {
@@ -130,7 +98,8 @@ export default function AddressBookPanel({ onNotify, onRequestConfirm, onAddress
             provinceCode: item.address?.provinceCode || '',
             postalCode: item.address?.postalCode || '',
             countryCode: item.address?.countryCode || 'CN',
-            isDefault: Boolean(item.isDefault)
+            isDefault: Boolean(item.isDefault),
+            alsoAddToOtherType: false
         })
         setFieldErrors({})
         setFormOpen(true)
@@ -153,7 +122,7 @@ export default function AddressBookPanel({ onNotify, onRequestConfirm, onAddress
     }
 
     function validateForm() {
-        const nextErrors = {}
+        const nextErrors = validateAddressFields(form, t)
         if (!isValidDisplayName(form.recipientName, true)) {
             nextErrors.recipientName = t('errors.code_1009')
         }
@@ -162,24 +131,6 @@ export default function AddressBookPanel({ onNotify, onRequestConfirm, onAddress
             !isValidPhoneNumber(form.phoneNumber, form.phoneDialCode, true, form.phoneCountryCode)
         ) {
             nextErrors.phone = t('errors.code_1006')
-        }
-        const line1 = form.addressLine1.trim()
-        if (!line1 || line1.length > 120) {
-            nextErrors.addressLine1 = t('account.errAddressLine1Required')
-        }
-        if (form.addressLine2.trim().length > 120) {
-            nextErrors.addressLine2 = t('account.errAddressLine2TooLong')
-        }
-        const city = form.city.trim()
-        if (!city || city.length > 50) {
-            nextErrors.city = t('account.errCityRequired')
-        }
-        const province = form.provinceCode.trim()
-        if (province && !PROVINCE_REGEX.test(province)) {
-            nextErrors.provinceCode = t('account.errProvinceInvalid')
-        }
-        if (form.postalCode.trim().length > 20) {
-            nextErrors.postalCode = t('account.errPostalTooLong')
         }
         setFieldErrors(nextErrors)
         return Object.keys(nextErrors).length === 0
@@ -209,9 +160,10 @@ export default function AddressBookPanel({ onNotify, onRequestConfirm, onAddress
                 city: form.city.trim(),
                 provinceCode: form.provinceCode.trim(),
                 postalCode: form.postalCode.trim(),
-                countryCode: form.countryCode || ''
+                countryCode: form.countryCode.trim()
             },
-            isDefault: Boolean(form.isDefault)
+            isDefault: Boolean(form.isDefault),
+            alsoAddToOtherType: !editingId && Boolean(form.alsoAddToOtherType)
         }
 
         setSaving(true)
@@ -313,35 +265,18 @@ export default function AddressBookPanel({ onNotify, onRequestConfirm, onAddress
                         </button>
                     </div>
 
-                    <div className="account-form-grid">
-                        <label className={fieldErrors.recipientName ? 'has-error' : ''}>
-                            <span>{t('account.labelRecipientName')}</span>
-                            <input
-                                type="text"
-                                value={form.recipientName}
-                                placeholder={t('account.placeholderRecipientName')}
-                                onChange={e => updateField('recipientName', e.target.value)}
-                            />
-                            {fieldErrors.recipientName && (
-                                <small className="field-error-text">{fieldErrors.recipientName}</small>
-                            )}
-                        </label>
-
-                        <label>
-                            <span>{t('account.labelCountryRegion')}</span>
-                            <select
-                                value={form.countryCode}
-                                onChange={e => updateField('countryCode', e.target.value)}
-                            >
-                                <option value="">{t('account.placeholderCountryRegion')}</option>
-                                {countryOptions.map(c => (
-                                    <option key={c.code} value={c.code}>
-                                        {c.label}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
-                    </div>
+                    <label className={fieldErrors.recipientName ? 'has-error' : ''}>
+                        <span>{t('account.labelRecipientName')}</span>
+                        <input
+                            type="text"
+                            value={form.recipientName}
+                            placeholder={t('account.placeholderRecipientName')}
+                            onChange={e => updateField('recipientName', e.target.value)}
+                        />
+                        {fieldErrors.recipientName && (
+                            <small className="field-error-text">{fieldErrors.recipientName}</small>
+                        )}
+                    </label>
 
                     <PhoneInput
                         label={t('auth.labelPhoneOptional')}
@@ -366,81 +301,37 @@ export default function AddressBookPanel({ onNotify, onRequestConfirm, onAddress
                         }}
                     />
 
-                    <label className={fieldErrors.addressLine1 ? 'has-error' : ''}>
-                        <span>{t('account.labelAddressLine1')}</span>
-                        <input
-                            type="text"
-                            value={form.addressLine1}
-                            placeholder={t('account.placeholderAddressLine1')}
-                            onChange={e => updateField('addressLine1', e.target.value)}
-                        />
-                        {fieldErrors.addressLine1 && (
-                            <small className="field-error-text">{fieldErrors.addressLine1}</small>
+                    <AddressFields
+                        value={form}
+                        errors={fieldErrors}
+                        onChange={updateField}
+                    />
+
+                    <div className="account-checkbox-group">
+                        <label className="account-checkbox-row">
+                            <input
+                                type="checkbox"
+                                checked={form.isDefault}
+                                onChange={e => updateField('isDefault', e.target.checked)}
+                            />
+                            <span>{t('account.labelSetDefaultAddress')}</span>
+                        </label>
+
+                        {!editingId && (
+                            <label className="account-checkbox-row">
+                                <input
+                                    type="checkbox"
+                                    checked={form.alsoAddToOtherType}
+                                    onChange={e => updateField('alsoAddToOtherType', e.target.checked)}
+                                />
+                                <span>
+                                    {activeType === 'SHIPPING'
+                                        ? t('account.labelAlsoAddToBilling')
+                                        : t('account.labelAlsoAddToShipping')}
+                                </span>
+                            </label>
                         )}
-                    </label>
-
-                    <label className={fieldErrors.addressLine2 ? 'has-error' : ''}>
-                        <span>{t('account.labelAddressLine2')}</span>
-                        <input
-                            type="text"
-                            value={form.addressLine2}
-                            placeholder={t('account.placeholderAddressLine2')}
-                            onChange={e => updateField('addressLine2', e.target.value)}
-                        />
-                        {fieldErrors.addressLine2 && (
-                            <small className="field-error-text">{fieldErrors.addressLine2}</small>
-                        )}
-                    </label>
-
-                    <div className="account-form-grid three">
-                        <label className={fieldErrors.city ? 'has-error' : ''}>
-                            <span>{t('account.labelCity')}</span>
-                            <input
-                                type="text"
-                                value={form.city}
-                                placeholder={t('account.placeholderCity')}
-                                onChange={e => updateField('city', e.target.value)}
-                            />
-                            {fieldErrors.city && (
-                                <small className="field-error-text">{fieldErrors.city}</small>
-                            )}
-                        </label>
-
-                        <label className={fieldErrors.provinceCode ? 'has-error' : ''}>
-                            <span>{t('account.labelProvince')}</span>
-                            <input
-                                type="text"
-                                value={form.provinceCode}
-                                placeholder={t('account.placeholderProvince')}
-                                onChange={e => updateField('provinceCode', e.target.value)}
-                            />
-                            {fieldErrors.provinceCode && (
-                                <small className="field-error-text">{fieldErrors.provinceCode}</small>
-                            )}
-                        </label>
-
-                        <label className={fieldErrors.postalCode ? 'has-error' : ''}>
-                            <span>{t('account.labelPostalCode')}</span>
-                            <input
-                                type="text"
-                                value={form.postalCode}
-                                placeholder={t('account.placeholderPostalCode')}
-                                onChange={e => updateField('postalCode', e.target.value)}
-                            />
-                            {fieldErrors.postalCode && (
-                                <small className="field-error-text">{fieldErrors.postalCode}</small>
-                            )}
-                        </label>
                     </div>
-
-                    <label className="account-checkbox-row">
-                        <input
-                            type="checkbox"
-                            checked={form.isDefault}
-                            onChange={e => updateField('isDefault', e.target.checked)}
-                        />
-                        <span>{t('account.labelSetDefaultAddress')}</span>
-                    </label>
 
                     <div className="account-form-actions">
                         <button type="submit" className="account-primary-btn" disabled={saving}>
