@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import request, { clearToken, getErrorMessage, getToken } from './utils/request'
 import { API_ENDPOINTS } from './config/api'
 import {
@@ -14,6 +14,7 @@ import {
 } from './utils/braceletGeometry'
 import { isAccessoryImage, makeAccessoryBackgroundTransparent } from './utils/imageTransparent'
 import { useI18n } from './i18n/I18nContext'
+import { ACADEMIES_DATA, ACADEMY_KEYS } from './data/academies'
 import BraceletBoard from './components/BraceletBoard'
 import ProductCatalog from './components/ProductCatalog'
 import SaveDesignModal from './components/SaveDesignModal'
@@ -24,8 +25,13 @@ import AccountCenter from './components/AccountCenter'
 import DesignSharePage from './components/DesignSharePage'
 import HomePage from './components/HomePage'
 import CommunityPage from './components/CommunityPage'
+import AcademyPage from './components/AcademyPage'
+import ProductDetailPage from './components/ProductDetailPage'
+import EmbeddedCheckoutPage from './components/EmbeddedCheckoutPage'
 import PaymentResultPage from './components/PaymentResultPage'
+import PolicyPage from './components/PolicyPage'
 import AppModal from './components/AppModal'
+import './styles/motif.css'
 import './styles/shop.css'
 
 const CATALOG_PAGE_SIZE = 12
@@ -58,6 +64,7 @@ export default function App() {
   const [saveOpen, setSaveOpen] = useState(false)
   const [checkoutOpen, setCheckoutOpen] = useState(false)
   const [directOrderDraft, setDirectOrderDraft] = useState(null)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [imageSizes, setImageSizes] = useState({})
   const [transparentImages, setTransparentImages] = useState({})
@@ -649,23 +656,9 @@ export default function App() {
           .post(API_ENDPOINTS.ORDERS, orderPayload)
           .then(r => r.data)
 
-      const session = await request
-          .post(API_ENDPOINTS.PAYMENT_CHECKOUT(order.id))
-          .then(r => r.data)
-
       setCheckoutOpen(false)
       setDirectOrderDraft(null)
-      const checkoutUrl = session?.checkoutUrl
-      if (checkoutUrl) {
-        if (checkoutUrl.startsWith(window.location.origin)) {
-          const relative = checkoutUrl.slice(window.location.origin.length) || '/payment/result'
-          navigate(relative)
-        } else {
-          window.location.assign(checkoutUrl)
-        }
-      } else {
-        navigate(`/payment/result?orderId=${order.id}`)
-      }
+      navigate(`/checkout/${order.id}`)
     } catch (e) {
       setMessage(t('messages.orderFailed', { err: getErrorMessage(e, t('messages.requestFailed'), t) }))
     } finally {
@@ -695,8 +688,22 @@ export default function App() {
   })()
 
   const currentPath = location.pathname
-  const showHero = currentPath === '/diy' || currentPath === '/five-elements'
-  const userInitial = (currentUser?.name || currentUser?.username || '').trim().charAt(0).toUpperCase()
+  const showHero = currentPath === '/diy'
+
+  function handleNavTo(path) {
+    setMenuOpen(false)
+    navigate(path)
+  }
+
+  function handleBuyFinishedProduct(product, quantity = 1) {
+    if (!currentUser) {
+      setMessage(t('messages.loginRequiredToOrder'))
+      navigate(`/login?redirect=${encodeURIComponent(location.pathname)}`)
+      return
+    }
+    setDirectOrderDraft({ product, quantity })
+    setCheckoutOpen(true)
+  }
 
   function handleLogout() {
     clearToken()
@@ -722,71 +729,119 @@ export default function App() {
 
   return (
       <div className="shop">
-        <header>
-          <div className="header-left">
-            <div
-                className="brand"
-                role="button"
-                tabIndex={0}
-                aria-label={t('common.navHome')}
-                onClick={() => navigate('/')}
-                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') navigate('/') }}
+        <div className="announcement">
+          <span>✳</span> {t('motif.announcement')} <span>✳</span>
+        </div>
+
+        <header className="site-header">
+          <button
+              type="button"
+              className="wordmark wordmark-svg-badge"
+              aria-label="MOTIF home"
+              onClick={() => handleNavTo('/')}
+          >
+            <img src="/brand/motif-mark.svg" alt="" className="wordmark-svg-mark" />
+            <img src="/brand/motif-wordmark.svg" alt="MOTIF" className="wordmark-svg-text" />
+          </button>
+
+          <button
+              type="button"
+              className="menu-toggle"
+              aria-label="Toggle menu"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen(prev => !prev)}
+          >
+            <i />
+            <i />
+          </button>
+
+          <nav className={`main-nav${menuOpen ? ' open' : ''}`} aria-label="Main navigation">
+            <a
+                href="/#editions"
+                onClick={e => {
+                  e.preventDefault()
+                  setMenuOpen(false)
+                  if (currentPath !== '/') {
+                    navigate('/')
+                    setTimeout(() => {
+                      document.getElementById('editions')?.scrollIntoView({ behavior: 'smooth' })
+                    }, 80)
+                  } else {
+                    document.getElementById('editions')?.scrollIntoView({ behavior: 'smooth' })
+                  }
+                }}
             >
-              <img src="/brand/motif-mark.svg" alt="" className="brand-mark" />
-              <img src="/brand/motif-wordmark.svg" alt={t('common.brandName')} className="brand-wordmark" />
+              {t('motif.navEditions')}
+            </a>
+
+            <div className="nav-dropdown">
+              <button
+                  type="button"
+                  className={currentPath.startsWith('/academy') ? 'active' : ''}
+                  onClick={() => handleNavTo('/academy/eastern')}
+              >
+                {t('motif.navAcademies')} <span className="chevron">⌄</span>
+              </button>
+              <div className="dropdown-menu">
+                {ACADEMY_KEYS.map(key => {
+                  const copy = ACADEMIES_DATA[key][lang] || ACADEMIES_DATA[key].en
+                  return (
+                      <Link
+                          key={key}
+                          to={`/academy/${key}`}
+                          onClick={() => setMenuOpen(false)}
+                      >
+                        {copy.plainTitle}
+                      </Link>
+                  )
+                })}
+              </div>
             </div>
 
-            <nav className="header-nav-links" aria-label="Primary">
-              <button
-                  type="button"
-                  className={`header-link-btn${currentPath === '/community' ? ' active' : ''}`}
-                  onClick={() => navigate('/community')}
-              >
-                {t('common.navCommunity')}
-              </button>
-              <button
-                  type="button"
-                  className={`header-link-btn${currentPath === '/five-elements' ? ' active' : ''}`}
-                  onClick={() => navigate('/five-elements')}
-              >
-                {t('common.navFive')}
-              </button>
-            </nav>
-          </div>
+            <button
+                type="button"
+                className={currentPath === '/diy' ? 'active' : ''}
+                onClick={() => handleNavTo('/diy')}
+            >
+              {t('motif.navStudio')}
+            </button>
 
-          <nav className="user-nav" aria-label="User">
             <button
                 type="button"
-                className={`nav-avatar-btn${currentPath.startsWith('/account') || currentPath === '/login' || currentPath === '/register' ? ' active' : ''}`}
-                onClick={() => navigate(currentUser ? '/account' : '/login')}
+                className={currentPath === '/five-elements' ? 'active' : ''}
+                onClick={() => handleNavTo('/five-elements')}
+            >
+              {t('common.navFive')}
+            </button>
+
+            <button
+                type="button"
+                className={currentPath === '/community' ? 'active' : ''}
+                onClick={() => handleNavTo('/community')}
+            >
+              {t('common.navCommunity')}
+            </button>
+          </nav>
+
+          <div className="header-tools">
+            <button
+                type="button"
+                className="text-tool"
+                onClick={() => handleNavTo(currentUser ? '/account' : '/login')}
                 aria-label={t('common.navAccountAria')}
-                title={currentUser ? (currentUser.name || currentUser.username) : t('common.navLogin')}
             >
-              {currentUser ? (
-                  userInitial || 'U'
-              ) : (
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="8" r="4" />
-                    <path d="M4.5 20c1.4-3.6 4.2-5.5 7.5-5.5s6.1 1.9 7.5 5.5" />
-                  </svg>
-              )}
+              ♙ <span>{currentUser ? (currentUser.name || currentUser.username) : t('motif.navAccount')}</span>
             </button>
+
             <button
                 type="button"
-                className={`nav-diy-btn${currentPath === '/diy' ? ' active' : ''}`}
-                onClick={() => navigate('/diy')}
-            >
-              {t('common.navDiy')}
-            </button>
-            <button
-                type="button"
-                className="lang-toggle"
+                className="lang-pill-tool"
                 onClick={toggleLang}
                 aria-label={t('common.langSwitchAria')}
             >
               {t('common.langSwitchLabel')}
             </button>
-          </nav>
+          </div>
         </header>
 
         {showHero && (
@@ -800,17 +855,17 @@ export default function App() {
         <Routes>
           <Route
               path="/"
+              element={<HomePage onBuyFinishedProduct={handleBuyFinishedProduct} />}
+          />
+
+          <Route path="/academy/:slug" element={<AcademyPage />} />
+
+          <Route
+              path="/product/:id"
               element={
-                <HomePage
-                    onBuyFinishedProduct={(product, quantity) => {
-                      if (!currentUser) {
-                        setMessage(t('messages.loginRequiredToOrder'))
-                        navigate('/login?redirect=/')
-                        return
-                      }
-                      setDirectOrderDraft({ product, quantity })
-                      setCheckoutOpen(true)
-                    }}
+                <ProductDetailPage
+                    onBuyFinishedProduct={handleBuyFinishedProduct}
+                    onNotify={setMessage}
                 />
               }
           />
@@ -1020,6 +1075,23 @@ export default function App() {
           />
 
           <Route
+              path="/checkout/:orderId"
+              element={
+                !authReady ? null : currentUser ? (
+                    <EmbeddedCheckoutPage
+                        onNotify={setMessage}
+                        onOrderPaid={() => {
+                          handleClear(false)
+                          loadProducts()
+                        }}
+                    />
+                ) : (
+                    <Navigate to="/login" replace />
+                )
+              }
+          />
+
+          <Route
               path="/payment/result"
               element={
                 !authReady ? null : currentUser ? (
@@ -1035,6 +1107,10 @@ export default function App() {
                 )
               }
           />
+
+          <Route path="/privacy" element={<PolicyPage type="privacy" />} />
+          <Route path="/terms" element={<PolicyPage type="terms" />} />
+          <Route path="/shipping" element={<PolicyPage type="shipping" />} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
@@ -1102,7 +1178,52 @@ export default function App() {
             }}
         />
 
-        <footer>{t('common.footerText')}</footer>
+        <footer className="site-footer">
+          <div className="footer-main">
+            <div className="footer-brand">
+              <button type="button" className="footer-logo-badge" aria-label="MOTIF home" onClick={() => handleNavTo('/')}>
+                <img src="/brand/motif-logo.svg" alt="MOTIF" />
+              </button>
+              <p>
+                {t('motif.footerTagline1')}
+                <br />
+                {t('motif.footerTagline2')}
+              </p>
+              <span className="footer-small">{t('motif.introKicker')}</span>
+            </div>
+
+            <div className="footer-col">
+              <span>{t('motif.footerExplore')}</span>
+              <Link to="/#editions">{t('motif.navEditions')}</Link>
+              <Link to="/academy/eastern">{t('motif.navAcademies')}</Link>
+              <Link to="/diy">{t('motif.navStudio')}</Link>
+              <Link to="/community">{t('common.navCommunity')}</Link>
+            </div>
+
+            <div className="footer-col">
+              <span>{t('motif.footerHelp')}</span>
+              <a href="mailto:support@motifcrystal.com">support@motifcrystal.com</a>
+              <Link to="/shipping">{t('motif.accordionShipping')}</Link>
+              <Link to="/privacy">Privacy Policy</Link>
+              <Link to="/terms">Terms of Service</Link>
+            </div>
+
+            <div className="footer-col">
+              <span>{t('motif.footerFollow')}</span>
+              <Link to="/five-elements">{t('common.navFive')}</Link>
+              <Link to={currentUser ? '/account' : '/login'}>{t('motif.navAccount')}</Link>
+              <p>{t('motif.footerFollowNote')}</p>
+            </div>
+          </div>
+
+          <div className="footer-bottom">
+            <span>© 2026 MOTIF · MOTIFCRYSTAL.COM</span>
+            <span className="footer-policy-links">
+              <Link to="/privacy">PRIVACY</Link> · <Link to="/terms">TERMS</Link> · <Link to="/shipping">SHIPPING</Link>
+            </span>
+            <span>{t('motif.footerBottomRight')}</span>
+          </div>
+        </footer>
 
         {toast?.text && (
             <div

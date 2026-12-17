@@ -1,11 +1,26 @@
-const ENV_DOMAINS = {
-    development: 'http://localhost:8080',
-    production: 'http://localhost:8080'
+const HOST_API_MAP = {
+    localhost: 'http://localhost:8080',
+    '127.0.0.1': 'http://localhost:8080',
+    'dev.motifcrystal.com': 'https://api-dev.motifcrystal.com',
+    'uat.motifcrystal.com': 'https://api-uat.motifcrystal.com',
+    'motifcrystal.com': 'https://api.motifcrystal.com',
+    'www.motifcrystal.com': 'https://api.motifcrystal.com'
 }
 
-const currentEnv = import.meta.env.PROD ? 'production' : 'development'
+function resolveApiBaseUrl() {
+    if (typeof window !== 'undefined' && window.location?.hostname) {
+        const host = window.location.hostname.toLowerCase()
+        if (HOST_API_MAP[host]) {
+            return HOST_API_MAP[host]
+        }
+        if (host.endsWith('.pages.dev')) {
+            return 'https://api-dev.motifcrystal.com'
+        }
+    }
+    return import.meta.env.PROD ? 'https://api.motifcrystal.com' : 'http://localhost:8080'
+}
 
-export const API_BASE_URL = (ENV_DOMAINS[currentEnv] || ENV_DOMAINS.development).replace(/\/+$/, '')
+export const API_BASE_URL = resolveApiBaseUrl().replace(/\/+$/, '')
 
 export const API_ENDPOINTS = {
     AUTH_LOGIN: '/api/auth/login',
@@ -17,6 +32,7 @@ export const API_ENDPOINTS = {
     ADDRESS_SET_DEFAULT: id => `/api/addresses/${id}/default`,
     CATEGORIES: '/api/categories',
     PRODUCTS: '/api/products',
+    PRODUCT_BY_ID: id => `/api/products/${id}`,
     DESIGN_IMAGE: '/api/designs/image',
     DESIGNS: '/api/designs',
     DESIGNS_MINE: '/api/designs/mine',
@@ -24,10 +40,9 @@ export const API_ENDPOINTS = {
     DESIGN_SHARE: shareCode => `/api/designs/share/${shareCode}`,
     ORDERS: '/api/orders',
     ORDERS_MINE: '/api/orders/mine',
-    ORDER_PAY: id => `/api/orders/${id}/pay`,
-    PAYMENT_CHECKOUT: orderId => `/api/payments/checkout/${orderId}`,
+    PAYMENT_IFRAME_TOKEN: orderId => `/api/payments/iframe/${orderId}/token`,
+    PAYMENT_IFRAME_SUBMIT: orderId => `/api/payments/iframe/${orderId}/submit`,
     PAYMENT_STATUS: orderId => `/api/payments/status/${orderId}`,
-    PAYMENT_MOCK_COMPLETE: orderId => `/api/payments/mock/${orderId}/complete`,
     COMMUNITY_POSTS: '/api/community/posts',
     COMMUNITY_POST_BY_ID: id => `/api/community/posts/${id}`,
     COMMUNITY_POST_LIKE: id => `/api/community/posts/${id}/like`,

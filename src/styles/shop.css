@@ -1,164 +1,8 @@
-header {
-    position: sticky;
-    top: 0;
-    z-index: 40;
-    height: 74px;
-    background: linear-gradient(100deg, #271d17 0%, #36271e 100%);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 0 max(calc((100% - 1180px) / 2), 24px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 6px 22px rgba(24, 15, 10, 0.14);
-}
-
-.header-left {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-}
-
-.brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    padding: 6px 10px 6px 4px;
-    border-radius: 12px;
-    transition: background 0.18s ease;
-    user-select: none;
-}
-
-.brand:hover {
-    background: rgba(255, 255, 255, 0.07);
-}
-
-.brand-mark {
-    width: 30px;
-    height: 30px;
-    object-fit: contain;
-    display: block;
-}
-
-.brand-wordmark {
-    height: 24px;
-    width: auto;
-    object-fit: contain;
-    display: block;
-}
-
-.header-nav-links {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-left: 6px;
-}
-
-.header-link-btn {
-    border: 1px solid transparent;
-    background: transparent;
-    color: rgba(244, 236, 228, 0.84);
-    padding: 7px 13px;
-    border-radius: 999px;
-    font-size: 13px;
-    cursor: pointer;
-    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
-    white-space: nowrap;
-}
-
-.header-link-btn:hover {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.09);
-}
-
-.header-link-btn.active {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.15);
-    border-color: rgba(255, 255, 255, 0.24);
-}
-
-.user-nav {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-shrink: 0;
-}
-
-.user-nav button {
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: rgba(255, 255, 255, 0.06);
-    color: #f3eae1;
-    padding: 8px 14px;
-    border-radius: 999px;
-    font-size: 13px;
-    cursor: pointer;
-    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
-    white-space: nowrap;
-}
-
-.user-nav button:hover {
-    background: rgba(255, 255, 255, 0.14);
-    border-color: rgba(255, 255, 255, 0.34);
-    color: #fff;
-}
-
-.user-nav button.active {
-    background: rgba(255, 255, 255, 0.2);
-    color: #fff;
-    border-color: rgba(255, 255, 255, 0.42);
-}
-
-.user-nav button.nav-avatar-btn {
-    width: 38px;
-    height: 38px;
-    padding: 0;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    font-weight: 600;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    color: #f8f1ea;
-}
-
-.user-nav button.nav-avatar-btn.active {
-    background: #e9d9c8;
-    border-color: #e9d9c8;
-    color: #2c1e16;
-}
-
-.user-nav button.nav-diy-btn {
-    background: #ede0d1;
-    color: #2c1e16;
-    border-color: #ede0d1;
-    font-weight: 600;
-    padding: 8px 18px;
-    letter-spacing: 0.4px;
-}
-
-.user-nav button.nav-diy-btn:hover,
-.user-nav button.nav-diy-btn.active {
-    background: #fff8f0;
-    border-color: #fff8f0;
-    color: #2c1e16;
-    transform: translateY(-1px);
-}
-
-.user-nav button.lang-toggle {
-    padding: 7px 12px;
-    font-size: 12px;
-    color: rgba(244, 236, 228, 0.85);
-}
-
-.hero {
+﻿.hero {
     text-align: center;
     padding: 54px 20px 48px;
-    background: linear-gradient(120deg, var(--bg-sand), var(--bg-card));
-    border-bottom: 1px solid var(--border-subtle);
+    background: var(--paper-2);
+    border-bottom: 1px solid var(--line);
 }
 
 .hero span {
@@ -215,7 +59,7 @@ main {
     min-width: 0;
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
-    border-radius: 16px;
+    border-radius: 0;
     padding: 20px;
     box-shadow: 0 8px 28px rgba(44, 30, 22, 0.045);
 }
@@ -251,13 +95,13 @@ main {
     align-items: center;
     padding: 4px;
     border: 1px solid var(--border-subtle);
-    border-radius: 12px;
+    border-radius: 0;
     background: var(--bg-card);
 }
 
 .work-head-actions button {
     border: 0;
-    border-radius: 8px;
+    border-radius: 0;
     padding: 9px 12px;
     background: transparent;
     color: var(--walnut-mid);
@@ -294,7 +138,7 @@ main {
     margin: 12px 0 0;
     padding: 9px 12px;
     border: 1px solid var(--border-warm);
-    border-radius: 9px;
+    border-radius: 0;
     background: var(--bg-card);
     color: var(--walnut-mid);
     font-size: 12px;
@@ -316,7 +160,7 @@ main {
 
 .diy-item-toolbar button {
     border: 1px solid var(--border-warm);
-    border-radius: 6px;
+    border-radius: 0;
     padding: 6px 11px;
     background: var(--bg-surface);
     color: var(--walnut-mid);
@@ -453,7 +297,7 @@ main {
 .wrist input {
     width: 58px;
     border: 1px solid var(--border-warm);
-    border-radius: 6px;
+    border-radius: 0;
     padding: 5px;
     margin: 0 4px;
     color: var(--walnut-deep);
@@ -476,7 +320,7 @@ main {
 .checkout-button {
     flex: 1 1 150px;
     border: 0;
-    border-radius: 8px;
+    border-radius: 0;
     padding: 12px 18px;
     background: var(--walnut-light);
     color: #fff;
@@ -539,7 +383,7 @@ main {
 
 .element-rows i {
     height: 8px;
-    border-radius: 10px;
+    border-radius: 0;
     background: var(--bg-sand);
     overflow: hidden;
 }
@@ -547,7 +391,7 @@ main {
 .element-rows em {
     display: block;
     height: 100%;
-    border-radius: 10px;
+    border-radius: 0;
 }
 
 .element-rows small {
@@ -566,7 +410,7 @@ main {
 .clear-element-filter {
     border: 1px solid var(--border-warm);
     background: var(--bg-surface);
-    border-radius: 18px;
+    border-radius: 0;
     padding: 6px 10px;
     color: var(--walnut-mid);
     font-size: 11px;
@@ -612,7 +456,7 @@ main {
     bottom: 0;
     height: 2px;
     background: var(--walnut-mid);
-    border-radius: 2px;
+    border-radius: 0;
 }
 
 .catalog-content {
@@ -639,7 +483,7 @@ main {
 .sub-category-nav button {
     width: 100%;
     border: 0;
-    border-radius: 7px;
+    border-radius: 0;
     background: transparent;
     padding: 10px 7px;
     text-align: center;
@@ -676,7 +520,7 @@ main {
     gap: 10px;
     background: var(--bg-surface);
     border: 1px solid var(--border-warm);
-    border-radius: 10px;
+    border-radius: 0;
     padding: 0 14px;
     height: 44px;
     transition: border-color 0.2s;
@@ -733,7 +577,7 @@ main {
     overflow: hidden;
     background: var(--bg-card);
     border: 1px solid var(--border-subtle);
-    border-radius: 10px;
+    border-radius: 0;
     cursor: pointer;
     transition: box-shadow 0.18s, border-color 0.18s;
     -webkit-tap-highlight-color: transparent;
@@ -763,7 +607,7 @@ main {
     right: 7px;
     background: rgba(255, 255, 255, 0.92);
     padding: 3px 7px;
-    border-radius: 12px;
+    border-radius: 0;
     color: var(--walnut-mid);
     font-size: 10px;
 }
@@ -806,7 +650,7 @@ main {
 .buy button {
     background: var(--bg-sand);
     border: 0;
-    border-radius: 14px;
+    border-radius: 0;
     padding: 6px 10px;
     font-size: 11px;
     color: var(--walnut-deep);
@@ -851,7 +695,7 @@ main {
 
 .pagination-actions button {
     border: 1px solid var(--border-warm);
-    border-radius: 8px;
+    border-radius: 0;
     padding: 6px 10px;
     color: var(--walnut-mid);
     background: var(--bg-surface);
@@ -903,7 +747,7 @@ main {
     position: relative;
     background: var(--bg-surface);
     border: 1px solid var(--border-warm);
-    border-radius: 16px;
+    border-radius: 0;
     padding: 28px;
     width: min(460px, 100%);
     max-height: min(90vh, 760px);
@@ -938,7 +782,7 @@ main {
     margin-top: 7px;
     padding: 11px;
     border: 1px solid var(--border-warm);
-    border-radius: 7px;
+    border-radius: 0;
     background: var(--bg-card);
     color: var(--walnut-deep);
 }
@@ -966,7 +810,7 @@ main {
     margin: 14px 0;
     padding: 14px 16px;
     border: 1px solid var(--border-warm);
-    border-radius: 12px;
+    border-radius: 0;
     background: var(--bg-card);
 }
 
@@ -984,7 +828,7 @@ main {
 
 .checkout-address-badge {
     padding: 2px 9px;
-    border-radius: 999px;
+    border-radius: 0;
     background: var(--walnut-deep);
     color: #fff;
     font-size: 11px;
@@ -1030,7 +874,7 @@ main {
     margin-top: 0;
     padding: 10px 12px;
     border: 1px solid var(--border-warm);
-    border-radius: 10px;
+    border-radius: 0;
     background: var(--bg-card);
     color: var(--walnut-deep);
     font-size: 14px;
@@ -1078,7 +922,7 @@ main {
     margin-top: 16px;
     padding: 12px;
     border: 1px solid var(--border-subtle);
-    border-radius: 10px;
+    border-radius: 0;
     background: var(--bg-card);
 }
 
@@ -1128,13 +972,6 @@ main {
     margin-top: 8px;
 }
 
-footer {
-    text-align: center;
-    color: var(--text-soft);
-    font-size: 11px;
-    padding: 30px 20px;
-}
-
 .toast {
     position: fixed;
     bottom: 22px;
@@ -1143,7 +980,7 @@ footer {
     background: var(--walnut-deep);
     color: #fff;
     padding: 11px 20px;
-    border-radius: 20px;
+    border-radius: 0;
     font-size: 12px;
     cursor: pointer;
     z-index: 120;
@@ -1261,50 +1098,6 @@ textarea:focus-visible {
 
     .pagination-actions button {
         padding: 8px 10px;
-    }
-
-    header {
-        height: 64px;
-        padding: 0 14px;
-        gap: 8px;
-    }
-
-    .brand-mark {
-        width: 26px;
-        height: 26px;
-    }
-
-    .brand-wordmark {
-        height: 20px;
-    }
-
-    .header-nav-links {
-        margin-left: 0;
-        gap: 2px;
-    }
-
-    .header-link-btn {
-        padding: 6px 9px;
-        font-size: 12px;
-    }
-
-    .user-nav {
-        gap: 6px;
-    }
-
-    .user-nav button {
-        padding: 7px 10px;
-        font-size: 12px;
-    }
-
-    .user-nav button.nav-avatar-btn {
-        width: 34px;
-        height: 34px;
-        padding: 0;
-    }
-
-    .user-nav button.nav-diy-btn {
-        padding: 7px 12px;
     }
 
     .address-fields-row.three {

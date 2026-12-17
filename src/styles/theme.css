@@ -1,19 +1,30 @@
 :root {
-    --bg-sand: #F6F2EA;
-    --bg-page: #F7F4EE;
-    --bg-card: #FAF8F5;
-    --bg-surface: #FFFFFF;
-    --walnut-deep: #2C1E16;
-    --walnut-mid: #6A4B35;
-    --walnut-light: #8C6B52;
-    --border-warm: #E5DEC9;
-    --border-subtle: #EEE8DF;
-    --text-muted: #8C8275;
-    --text-soft: #A49A8C;
+    --paper: #f4f1e9;
+    --paper-2: #eae5db;
+    --ink: #282720;
+    --muted: #77746b;
+    --line: #d8d1c4;
+    --accent: #967d5e;
+    --serif: 'Playfair Display', 'Songti SC', 'Noto Serif SC', Georgia, serif;
+    --sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
+    --max: 1320px;
 
-    --font-cormorant: Georgia, "Times New Roman", serif;
+    /* Mapped legacy tokens so all existing sub-pages harmonize automatically */
+    --bg-sand: #eae5db;
+    --bg-page: #f4f1e9;
+    --bg-card: #f8f6f0;
+    --bg-surface: #fdfcf9;
+    --walnut-deep: #282720;
+    --walnut-mid: #302e27;
+    --walnut-light: #967d5e;
+    --border-warm: #d8d1c4;
+    --border-subtle: #e5dfd3;
+    --text-muted: #77746b;
+    --text-soft: #8d867a;
+
+    --font-cormorant: 'Playfair Display', Georgia, "Times New Roman", serif;
     --font-noto-serif: "Songti SC", "SimSun", serif;
-    --font-jakarta: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    --font-jakarta: 'DM Sans', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
 *,
@@ -22,19 +33,29 @@
     box-sizing: border-box;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 body {
     margin: 0;
-    background: var(--bg-page);
-    color: var(--walnut-deep);
-    font-family: var(--font-jakarta), sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
     -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
 }
 
 button,
 input,
 select,
 textarea {
-    font-family: var(--font-jakarta), sans-serif;
+    font-family: var(--sans);
 }
 
 button {
@@ -42,11 +63,11 @@ button {
 }
 
 .font-editorial {
-    font-family: var(--font-cormorant), var(--font-noto-serif), Georgia, serif;
+    font-family: var(--serif);
 }
 
 .font-sans-clean {
-    font-family: var(--font-jakarta), sans-serif;
+    font-family: var(--sans);
 }
 
 @media (prefers-reduced-motion: reduce) {

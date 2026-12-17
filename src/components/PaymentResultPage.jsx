@@ -10,13 +10,10 @@ export default function PaymentResultPage({ onNotify, onOrderPaid }) {
     const navigate = useNavigate()
     const [searchParams] = useSearchParams()
     const orderId = searchParams.get('orderId')
-    const providerParam = (searchParams.get('provider') || '').toUpperCase()
-    const isMockCheckout = searchParams.get('mockCheckout') === '1'
 
     const [order, setOrder] = useState(null)
     const [loaded, setLoaded] = useState(() => !orderId)
     const [syncing, setSyncing] = useState(false)
-    const [completingMock, setCompletingMock] = useState(false)
 
     const fetchStatus = useCallback(async (showSpinner = true) => {
         if (!orderId) return
@@ -58,34 +55,6 @@ export default function PaymentResultPage({ onNotify, onOrderPaid }) {
         }
     }, [orderId, onNotify, onOrderPaid, t])
 
-    async function handleCompleteMock() {
-        if (!orderId || completingMock) return
-        setCompletingMock(true)
-        try {
-            const res = await request.post(API_ENDPOINTS.PAYMENT_MOCK_COMPLETE(orderId))
-            setOrder(res.data || null)
-            onNotify?.(t('payment.mockPaidSuccess'))
-            onOrderPaid?.()
-        } catch (err) {
-            onNotify?.(getErrorMessage(err, t('messages.requestFailed'), t))
-        } finally {
-            setCompletingMock(false)
-        }
-    }
-
-    async function handleRetryCheckout() {
-        if (!orderId) return
-        try {
-            const res = await request.post(API_ENDPOINTS.PAYMENT_CHECKOUT(orderId))
-            const checkoutUrl = res.data?.checkoutUrl
-            if (checkoutUrl) {
-                window.location.assign(checkoutUrl)
-            }
-        } catch (err) {
-            onNotify?.(getErrorMessage(err, t('messages.requestFailed'), t))
-        }
-    }
-
     if (!orderId) {
         return (
             <div className="payment-page">
@@ -114,10 +83,9 @@ export default function PaymentResultPage({ onNotify, onOrderPaid }) {
     }
 
     const status = order?.status || 'PENDING'
-    const provider = (order?.paymentProvider || providerParam || 'MOCK').toUpperCase()
+    const provider = (order?.paymentProvider || 'MOCK').toUpperCase()
     const isPaid = status === 'PAID'
     const isCancelled = status === 'CANCELLED'
-    const showMockAction = !isPaid && !isCancelled && (provider === 'MOCK' || isMockCheckout)
 
     const title = isPaid
         ? t('payment.titlePaid')
@@ -127,9 +95,7 @@ export default function PaymentResultPage({ onNotify, onOrderPaid }) {
 
     const subtitle = isPaid
         ? t('payment.subtitlePaid')
-        : showMockAction
-            ? t('payment.subtitleMock')
-            : t('payment.subtitlePending')
+        : t('payment.subtitlePending')
 
     return (
         <div className="payment-page">
@@ -183,33 +149,22 @@ export default function PaymentResultPage({ onNotify, onOrderPaid }) {
                 )}
 
                 <div className="payment-actions">
-                    {showMockAction && (
-                        <button
-                            type="button"
-                            className="payment-primary-btn"
-                            disabled={completingMock}
-                            onClick={handleCompleteMock}
-                        >
-                            {completingMock ? t('payment.btnCompleting') : t('payment.btnCompleteMock')}
-                        </button>
-                    )}
-
-                    {!isPaid && !isCancelled && !showMockAction && (
+                    {!isPaid && !isCancelled && (
                         <>
                             <button
                                 type="button"
                                 className="payment-primary-btn"
-                                disabled={syncing}
-                                onClick={() => fetchStatus(true)}
+                                onClick={() => navigate(`/checkout/${orderId}`)}
                             >
-                                {syncing ? t('payment.btnRefreshing') : t('payment.btnRefreshStatus')}
+                                {t('payment.btnGoCheckout')}
                             </button>
                             <button
                                 type="button"
                                 className="payment-secondary-btn"
-                                onClick={handleRetryCheckout}
+                                disabled={syncing}
+                                onClick={() => fetchStatus(true)}
                             >
-                                {t('payment.btnGoCheckout')}
+                                {syncing ? t('payment.btnRefreshing') : t('payment.btnRefreshStatus')}
                             </button>
                         </>
                     )}

@@ -1,4 +1,4 @@
-.app-modal-mask {
+﻿.app-modal-mask {
     position: fixed;
     inset: 0;
     background: rgba(44, 30, 22, 0.48);
@@ -17,7 +17,7 @@
     padding: 26px 26px 22px;
     background: var(--bg-surface);
     border: 1px solid var(--border-warm);
-    border-radius: 16px;
+    border-radius: 0;
     box-shadow: 0 22px 64px rgba(44, 30, 22, 0.24);
     animation: app-modal-slide-up 0.18s ease-out;
 }
@@ -75,7 +75,7 @@
 }
 
 .app-modal-btn {
-    border-radius: 9px;
+    border-radius: 0;
     padding: 9px 18px;
     font-size: 13px;
     font-weight: 500;

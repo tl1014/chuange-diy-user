@@ -1,4 +1,4 @@
-.five-page {
+﻿.five-page {
     max-width: 1180px;
     margin: 0 auto;
     padding: 34px 24px 70px;
@@ -10,7 +10,7 @@
     padding: 54px 20px 42px;
     background: radial-gradient(ellipse at 50% 0%, #fff 0%, var(--bg-sand) 72%);
     border: 1px solid var(--border-warm);
-    border-radius: 22px;
+    border-radius: 0;
     box-shadow: 0 12px 35px rgba(44, 30, 22, 0.05);
 }
 
@@ -48,7 +48,7 @@
     height: 36px;
     padding: 0 12px;
     border: 1px solid var(--el-color);
-    border-radius: 999px;
+    border-radius: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -63,7 +63,7 @@
 .five-guide {
     background: var(--bg-surface);
     border: 1px solid var(--border-subtle);
-    border-radius: 18px;
+    border-radius: 0;
     padding: 28px;
     margin-top: 20px;
     box-shadow: 0 8px 28px rgba(44, 30, 22, 0.035);
@@ -108,7 +108,7 @@
     margin-top: 8px;
     padding: 12px;
     border: 1px solid var(--border-warm);
-    border-radius: 8px;
+    border-radius: 0;
     background: var(--bg-card);
     color: var(--walnut-deep);
 }
@@ -145,7 +145,7 @@
     background: var(--walnut-mid);
     color: #fff;
     border: 0;
-    border-radius: 8px;
+    border-radius: 0;
     padding: 13px 24px;
     transition: background 0.18s;
 }
@@ -177,7 +177,7 @@
 .pillars > div {
     background: var(--bg-card);
     border: 1px solid var(--border-subtle);
-    border-radius: 10px;
+    border-radius: 0;
     padding: 18px;
     text-align: center;
     display: grid;
@@ -238,7 +238,7 @@
 
 .element-track {
     height: 10px;
-    border-radius: 20px;
+    border-radius: 0;
     background: var(--bg-sand);
     overflow: hidden;
 }
@@ -246,7 +246,7 @@
 .element-track i {
     display: block;
     height: 100%;
-    border-radius: 20px;
+    border-radius: 0;
 }
 
 .element-line > small {
@@ -260,7 +260,7 @@
     align-items: center;
     padding: 14px 16px;
     background: var(--bg-sand);
-    border-radius: 8px;
+    border-radius: 0;
     margin-top: 22px;
     font-size: 13px;
 }
@@ -281,7 +281,7 @@
     margin-top: 12px;
     padding: 13px 15px;
     border: 1px solid var(--border-subtle);
-    border-radius: 9px;
+    border-radius: 0;
     color: var(--text-muted);
     font-size: 12px;
 }
@@ -298,7 +298,7 @@
 
 .show-matched-products {
     border: 0;
-    border-radius: 8px;
+    border-radius: 0;
     background: var(--walnut-mid);
     color: #fff;
     padding: 11px 17px;
@@ -320,7 +320,7 @@
     font-size: 12px;
     border: 1px solid;
     padding: 7px 10px;
-    border-radius: 20px;
+    border-radius: 0;
 }
 
 .recommend-products {
@@ -332,7 +332,7 @@
 
 .recommend-product {
     border: 1px solid var(--border-subtle);
-    border-radius: 12px;
+    border-radius: 0;
     padding: 12px;
     display: flex;
     flex-direction: column;
@@ -345,7 +345,7 @@
     height: 145px;
     object-fit: contain;
     background: var(--bg-card);
-    border-radius: 8px;
+    border-radius: 0;
 }
 
 .recommend-placeholder {
@@ -370,7 +370,7 @@
 
 .recommend-product button {
     border: 0;
-    border-radius: 7px;
+    border-radius: 0;
     background: var(--walnut-mid);
     color: #fff;
     padding: 10px 8px;
@@ -383,7 +383,7 @@
 .no-products {
     padding: 24px;
     background: var(--bg-card);
-    border-radius: 10px;
+    border-radius: 0;
     color: var(--text-muted);
     font-size: 13px;
 }

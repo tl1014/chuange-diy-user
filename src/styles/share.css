@@ -1,4 +1,4 @@
-.share-page {
+﻿.share-page {
     max-width: 980px;
     margin: 32px auto 64px;
     padding: 0 20px;
@@ -7,7 +7,7 @@
 .share-state {
     background: var(--bg-surface);
     border: 1px solid var(--border-warm);
-    border-radius: 16px;
+    border-radius: 0;
     padding: 48px 24px;
     text-align: center;
     color: var(--text-muted);
@@ -21,7 +21,7 @@
 .share-card {
     background: var(--bg-surface);
     border: 1px solid var(--border-warm);
-    border-radius: 18px;
+    border-radius: 0;
     padding: 28px;
     display: grid;
     grid-template-columns: minmax(260px, 380px) minmax(0, 1fr);
@@ -31,7 +31,7 @@
 
 .share-preview {
     aspect-ratio: 1 / 1;
-    border-radius: 14px;
+    border-radius: 0;
     border: 1px solid var(--border-subtle);
     background: var(--bg-card);
     display: flex;
@@ -78,7 +78,7 @@
     justify-content: space-between;
     align-items: baseline;
     padding: 12px 14px;
-    border-radius: 10px;
+    border-radius: 0;
     background: var(--bg-sand);
     margin-bottom: 18px;
 }
@@ -118,7 +118,7 @@
     font-style: normal;
     margin-left: 6px;
     padding: 2px 6px;
-    border-radius: 6px;
+    border-radius: 0;
     background: #fdf2f0;
     color: #b43624;
     font-size: 11px;
@@ -133,7 +133,7 @@
 
 .share-primary-btn {
     border: 0;
-    border-radius: 10px;
+    border-radius: 0;
     padding: 12px 16px;
     background: var(--walnut-deep);
     color: #fff;
@@ -147,7 +147,7 @@
 
 .share-secondary-btn {
     border: 1px solid var(--border-warm);
-    border-radius: 10px;
+    border-radius: 0;
     padding: 12px 16px;
     background: var(--bg-surface);
     color: var(--walnut-mid);

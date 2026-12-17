@@ -260,20 +260,8 @@ export default function AccountCenter({
         }
     }
 
-    async function handlePayOrder(order) {
-        try {
-            const res = await request.post(API_ENDPOINTS.PAYMENT_CHECKOUT(order.id))
-            const checkoutUrl = res.data?.checkoutUrl
-            if (checkoutUrl) {
-                if (checkoutUrl.startsWith(window.location.origin)) {
-                    navigate(checkoutUrl.slice(window.location.origin.length) || `/payment/result?orderId=${order.id}`)
-                } else {
-                    window.location.assign(checkoutUrl)
-                }
-            }
-        } catch (err) {
-            onNotify?.(getErrorMessage(err, t('messages.requestFailed'), t))
-        }
+    function handlePayOrder(order) {
+        navigate(`/checkout/${order.id}`)
     }
 
     if (!user) return null
