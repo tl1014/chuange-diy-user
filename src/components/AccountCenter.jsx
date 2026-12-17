@@ -554,7 +554,7 @@ export default function AccountCenter({
                                                         count: itemCount
                                                     })}
                                                 </small>
-                                                <strong>¥{Number(design.totalPrice || 0).toFixed(2)}</strong>
+                                                <strong>${Number(design.totalPrice || 0).toFixed(2)}</strong>
                                                 <div className="account-design-actions">
                                                     <button
                                                         type="button"
@@ -636,7 +636,7 @@ export default function AccountCenter({
                                                     </div>
                                                     <div className="account-order-meta">
                                                         <span>{order.address || '—'}</span>
-                                                        <strong>¥{Number(order.totalPrice || 0).toFixed(2)}</strong>
+                                                        <strong>${Number(order.totalPrice || 0).toFixed(2)}</strong>
                                                     </div>
                                                     {Array.isArray(order.items) && order.items.length > 0 && (
                                                         <div className="account-order-lines">
@@ -753,13 +753,13 @@ export default function AccountCenter({
                                                 </span>
                                             </div>
                                             <strong>
-                                                ¥{(Number(line.unitPrice || 0) * Number(line.quantity || 0)).toFixed(2)}
+                                                ${(Number(line.unitPrice || 0) * Number(line.quantity || 0)).toFixed(2)}
                                             </strong>
                                         </div>
                                     ))}
                                     <div className="order-detail-total">
                                         <span>{t('payment.amountLabel')}</span>
-                                        <b>¥{Number(activeOrder.totalPrice || 0).toFixed(2)}</b>
+                                        <b>${Number(activeOrder.totalPrice || 0).toFixed(2)}</b>
                                     </div>
                                 </div>
                             )}

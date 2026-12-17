@@ -127,7 +127,7 @@ export default function PaymentResultPage({ onNotify, onOrderPaid }) {
                         <div>
                             <dt>{t('payment.amountLabel')}</dt>
                             <dd>
-                                <strong>¥{Number(order.totalPrice || 0).toFixed(2)}</strong>
+                                <strong>${Number(order.totalPrice || 0).toFixed(2)}</strong>
                             </dd>
                         </div>
                         <div>
@@ -142,7 +142,7 @@ export default function PaymentResultPage({ onNotify, onOrderPaid }) {
                         {order.items.map(item => (
                             <div key={item.productId} className="payment-item-row">
                                 <span>{item.productName} × {item.quantity}</span>
-                                <strong>¥{(Number(item.unitPrice || 0) * Number(item.quantity || 0)).toFixed(2)}</strong>
+                                <strong>${(Number(item.unitPrice || 0) * Number(item.quantity || 0)).toFixed(2)}</strong>
                             </div>
                         ))}
                     </div>

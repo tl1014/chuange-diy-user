@@ -98,7 +98,7 @@ export default function ProductDetailPage({ onBuyFinishedProduct, onNotify }) {
                         {product.categoryName ? ` / ${product.categoryName}` : ''}
                     </span>
                     <h1>{displayName}</h1>
-                    <div className="product-price">¥{Number(product.price || 0).toFixed(2)}</div>
+                    <div className="product-price">${Number(product.price || 0).toFixed(2)}</div>
                     <p className="product-intro">
                         {product.description || t('home.productModal.defaultDesc')}
                     </p>
@@ -228,7 +228,7 @@ export default function ProductDetailPage({ onBuyFinishedProduct, onNotify }) {
                                     )}
                                     <div>
                                         <h3>{relName}</h3>
-                                        <span>¥{Number(item.price || 0).toFixed(2)}</span>
+                                        <span>${Number(item.price || 0).toFixed(2)}</span>
                                     </div>
                                     <small>{item.categoryName || t('motif.editionsEyebrowShort')}</small>
                                 </Link>

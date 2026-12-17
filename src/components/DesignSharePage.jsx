@@ -117,7 +117,7 @@ export default function DesignSharePage({ onLoadDesign, onNotify }) {
 
                     <div className="share-price">
                         <span>{t('board.statPriceLabel')}</span>
-                        <b>¥{Number(design.totalPrice || 0).toFixed(2)}</b>
+                        <b>${Number(design.totalPrice || 0).toFixed(2)}</b>
                     </div>
 
                     <div className="share-items">
@@ -128,7 +128,7 @@ export default function DesignSharePage({ onLoadDesign, onNotify }) {
                                     {row.name} <small>({row.size}) × {row.quantity}</small>
                                     {!row.available && <em className="share-unavailable">{t('share.unavailable')}</em>}
                                 </span>
-                                <strong>¥{(row.unitPrice * row.quantity).toFixed(2)}</strong>
+                                <strong>${(row.unitPrice * row.quantity).toFixed(2)}</strong>
                             </div>
                         ))}
                     </div>

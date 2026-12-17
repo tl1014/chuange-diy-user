@@ -58,7 +58,7 @@ export const translations = {
                 weightLabel: '参考克重',
                 quantityLabel: '购买数量',
                 outOfStock: '暂时缺货',
-                btnBuyNow: ({ price }) => `立即购买 · ¥${price}`
+                btnBuyNow: ({ price }) => `立即购买 · $${price}`
             },
             bespokeBadge: 'COMING SOON · 敬请期待',
             bespokeTitle: '私人高阶定制',
@@ -246,7 +246,7 @@ export const translations = {
             wristMaxCap: ({ cm }) => `DIY 长度上限：${cm} cm（手围 + 1cm）`,
             wristRemaining: ({ mm }) => `剩余可用长度：${mm} mm`,
             btnSaveDesign: '保存我的DIY方案',
-            btnCheckout: ({ price }) => `立即下单 · ¥${price}`,
+            btnCheckout: ({ price }) => `立即下单 · $${price}`,
             elementAnalysisTitle: '五行搭配分析',
             expand: '展开',
             collapse: '收起',
@@ -299,7 +299,7 @@ export const translations = {
             labelPhone: '手机号码',
             placeholderPhone: '请输入联系电话，可填写国家区号',
             currentDesignLabel: '当前设计',
-            currentDesignSummary: ({ count, price }) => `${count} 件配件 · ¥${price}`,
+            currentDesignSummary: ({ count, price }) => `${count} 件配件 · $${price}`,
             btnSaving: '正在保存…',
             btnConfirm: '确认保存设计'
         },
@@ -339,7 +339,7 @@ export const translations = {
             loginRequiredToOrder: '请先登录后再提交订单',
             saveFailed: ({ err }) => `保存失败：${err}`,
             confirmOrderCreated: ({ orderNo, price }) =>
-                `订单创建成功：${orderNo}\n应付金额：¥${price}\n现在进行模拟支付吗？`,
+                `订单创建成功：${orderNo}\n应付金额：$${price}\n现在进行模拟支付吗？`,
             orderPaid: ({ orderNo }) => `模拟支付成功，订单 ${orderNo} 已支付`,
             orderPending: ({ orderNo }) => `订单已保存，待支付：${orderNo}`,
             orderFailed: ({ err }) => `下单失败：${err}`,
@@ -601,7 +601,7 @@ export const translations = {
             iframeSdkNotReady: '支付组件尚未就绪，请稍候',
             iframeTokenMissing: '未能获取有效卡凭证，请检查填写信息',
             iframeMockNotice: '当前为开发预览模式（MOCK）。待站点部署并通过连连审核配置商户密钥后，此处将自动渲染连连官方嵌入式 iFrame 卡片表单。',
-            iframeBtnPay: ({ price }) => `确认支付 ¥${price}`,
+            iframeBtnPay: ({ price }) => `确认支付 $${price}`,
             iframeSecurityNote: '传输全程 TLS 加密 · 支持 3DS 安全验证'
         },
         five: {
@@ -732,7 +732,7 @@ export const translations = {
                 weightLabel: 'Weight',
                 quantityLabel: 'Quantity',
                 outOfStock: 'Out of stock',
-                btnBuyNow: ({ price }) => `Buy Now · ¥${price}`
+                btnBuyNow: ({ price }) => `Buy Now · $${price}`
             },
             bespokeBadge: 'COMING SOON',
             bespokeTitle: 'Private Bespoke Commissioning',
@@ -920,7 +920,7 @@ export const translations = {
             wristMaxCap: ({ cm }) => `Max DIY length: ${cm} cm (Wrist + 1cm)`,
             wristRemaining: ({ mm }) => `Remaining space: ${mm} mm`,
             btnSaveDesign: 'Save My Design',
-            btnCheckout: ({ price }) => `Order Now · ¥${price}`,
+            btnCheckout: ({ price }) => `Order Now · $${price}`,
             elementAnalysisTitle: 'Five Elements Breakdown',
             expand: 'Expand',
             collapse: 'Collapse',
@@ -973,7 +973,7 @@ export const translations = {
             labelPhone: 'Phone Number',
             placeholderPhone: 'Enter phone number (country code allowed)',
             currentDesignLabel: 'Current Design',
-            currentDesignSummary: ({ count, price }) => `${count} items · ¥${price}`,
+            currentDesignSummary: ({ count, price }) => `${count} items · $${price}`,
             btnSaving: 'Saving…',
             btnConfirm: 'Confirm & Save'
         },
@@ -1013,7 +1013,7 @@ export const translations = {
             loginRequiredToOrder: 'Please sign in first to place an order.',
             saveFailed: ({ err }) => `Save failed: ${err}`,
             confirmOrderCreated: ({ orderNo, price }) =>
-                `Order created: ${orderNo}\nAmount due: ¥${price}\nProceed with demo payment now?`,
+                `Order created: ${orderNo}\nAmount due: $${price}\nProceed with demo payment now?`,
             orderPaid: ({ orderNo }) => `Demo payment successful. Order ${orderNo} is paid.`,
             orderPending: ({ orderNo }) => `Order saved (pending payment): ${orderNo}`,
             orderFailed: ({ err }) => `Order failed: ${err}`,
@@ -1275,7 +1275,7 @@ export const translations = {
             iframeSdkNotReady: 'Payment form is still initializing. Please wait a moment.',
             iframeTokenMissing: 'Unable to tokenize card details. Please check your input.',
             iframeMockNotice: 'Running in development preview mode (MOCK). Once deployed and configured with LianLian merchant credentials, the official LianLian Embedded iFrame will mount right here.',
-            iframeBtnPay: ({ price }) => `Pay ¥${price}`,
+            iframeBtnPay: ({ price }) => `Pay $${price}`,
             iframeSecurityNote: 'Encrypted end-to-end · 3D Secure ready'
         },
         five: {

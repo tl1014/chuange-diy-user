@@ -10,12 +10,11 @@ function detectInitialLang() {
     } catch {
         // 忽略存储限制
     }
-    const navLang = (navigator.language || '').toLowerCase()
-    return navLang.startsWith('zh') ? 'zh-CN' : 'en'
+    return 'en'
 }
 
 const I18nContext = createContext({
-    lang: 'zh-CN',
+    lang: 'en',
     setLang: () => {},
     toggleLang: () => {},
     t: key => key
@@ -40,7 +39,7 @@ export function I18nProvider({ children }) {
 
     useEffect(() => {
         document.documentElement.lang = lang
-        document.title = lang === 'en' ? 'Motif — Bespoke Bracelet Studio' : 'Motif — 手串定制与灵感空间'
+        document.title = lang === 'en' ? 'MOTIF — Made of Meaning. Made by You.' : 'MOTIF — 天然晶石定制与灵感空间'
     }, [lang])
 
     const t = useMemo(() => createTranslator(lang), [lang])

@@ -264,7 +264,7 @@ export default function EmbeddedCheckoutPage({ onNotify, onOrderPaid }) {
                             {order.items.map(item => (
                                 <div key={item.productId} className="payment-item-row">
                                     <span>{item.productName} × {item.quantity}</span>
-                                    <strong>¥{(Number(item.unitPrice || 0) * Number(item.quantity || 0)).toFixed(2)}</strong>
+                                    <strong>${(Number(item.unitPrice || 0) * Number(item.quantity || 0)).toFixed(2)}</strong>
                                 </div>
                             ))}
                         </div>
@@ -272,7 +272,7 @@ export default function EmbeddedCheckoutPage({ onNotify, onOrderPaid }) {
 
                     <div className="embedded-total-row">
                         <span>{t('payment.amountLabel')}</span>
-                        <b>¥{Number(order.totalPrice || 0).toFixed(2)}</b>
+                        <b>${Number(order.totalPrice || 0).toFixed(2)}</b>
                     </div>
                 </aside>
             </div>

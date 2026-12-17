@@ -249,13 +249,13 @@ function CheckoutModalBody({
                             <span>
                                 {item.name} <small>× {item.quantity}</small>
                             </span>
-                            <strong>¥{item.subtotal.toFixed(2)}</strong>
+                            <strong>${item.subtotal.toFixed(2)}</strong>
                         </div>
                     ))}
                 </div>
                 <div className="checkout-total">
                     <span>{t('checkoutModal.totalCount', { count: selectedCount })}</span>
-                    <b>¥{totalPrice.toFixed(2)}</b>
+                    <b>${totalPrice.toFixed(2)}</b>
                 </div>
                 <button
                     type="button"

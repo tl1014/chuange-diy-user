@@ -50,7 +50,7 @@ export default function ProductCatalog({
     const mainCategories = useMemo(
         () =>
             categories
-                .filter(item => item.code !== 'ALL' && item.parentId == null)
+                .filter(item => item.code !== 'ALL' && item.code !== 'EDITIONS' && item.parentId == null)
                 .sort(
                     (a, b) =>
                         Number(a.sortNo || 0) - Number(b.sortNo || 0) ||
@@ -236,7 +236,7 @@ export default function ProductCatalog({
                                             </small>
 
                                             <div className="buy">
-                                                <strong>¥{Number(product.price).toFixed(2)}</strong>
+                                                <strong>${Number(product.price).toFixed(2)}</strong>
                                                 <button
                                                     type="button"
                                                     onClick={() => onAddProduct(product)}

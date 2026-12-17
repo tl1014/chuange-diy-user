@@ -687,6 +687,17 @@ export default function App() {
     }))
   })()
 
+  useEffect(() => {
+    if (location.hash) {
+      const targetId = location.hash.slice(1)
+      setTimeout(() => {
+        document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' })
+      }, 60)
+    } else {
+      window.scrollTo(0, 0)
+    }
+  }, [location.pathname, location.hash])
+
   const currentPath = location.pathname
   const showHero = currentPath === '/diy'
 
@@ -983,7 +994,7 @@ export default function App() {
                       navigate('/diy')
                       handleAddProduct(product)
                     }}
-                    onRecommendationReady={payload => setFiveRecommendation(payload)}
+                    onRecommendationReady={setFiveRecommendation}
                     onShowRecommendations={() => {
                       clearTimeout(searchTimerRef.current)
                       setCategoryId(null)
@@ -1209,7 +1220,7 @@ export default function App() {
             <div className="footer-col">
               <span>{t('motif.footerExplore')}</span>
               <Link to="/#editions">{t('motif.navEditions')}</Link>
-              <Link to="/academy/eastern">{t('motif.navAcademies')}</Link>
+              <Link to="/#academies">{t('motif.navAcademies')}</Link>
               <Link to="/diy">{t('motif.navStudio')}</Link>
               <Link to="/community">{t('common.navCommunity')}</Link>
             </div>

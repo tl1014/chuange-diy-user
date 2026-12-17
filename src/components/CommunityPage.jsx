@@ -493,7 +493,7 @@ export default function CommunityPage({ user, onLoadDesign, onNotify, onRequestC
                                             onLoadDesign?.(detail.design)
                                         }}
                                     >
-                                        {t('community.btnImportSame')} · ¥{Number(detail.design?.totalPrice || 0).toFixed(2)}
+                                        {t('community.btnImportSame')} · ${Number(detail.design?.totalPrice || 0).toFixed(2)}
                                     </button>
                                 </div>
 

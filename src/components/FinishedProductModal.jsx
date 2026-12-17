@@ -42,7 +42,7 @@ function FinishedProductModalBody({ product, onClose, onBuyNow }) {
                         )}
                         <h2 id="finished-modal-title">{displayName}</h2>
                         <strong className="finished-modal-price">
-                            ¥{Number(product.price || 0).toFixed(2)}
+                            ${Number(product.price || 0).toFixed(2)}
                         </strong>
 
                         <p className="finished-modal-desc">

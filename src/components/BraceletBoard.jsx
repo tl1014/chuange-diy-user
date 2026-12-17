@@ -440,7 +440,7 @@ export default function BraceletBoard({
 
                 <div>
                     <small>{t('board.statPriceLabel')}</small>
-                    <b>¥{totalPrice.toFixed(2)}</b>
+                    <b>${totalPrice.toFixed(2)}</b>
                 </div>
             </div>
 

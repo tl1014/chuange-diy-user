@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import request from '../utils/request'
 import { API_ENDPOINTS } from '../config/api'
 import {
@@ -67,11 +67,16 @@ export default function FiveElements({
         }
     }, [result, targetKeysParam])
 
+    const onRecommendationReadyRef = useRef(onRecommendationReady)
+    useEffect(() => {
+        onRecommendationReadyRef.current = onRecommendationReady
+    }, [onRecommendationReady])
+
     useEffect(() => {
         if (!result) return
         const payload = buildRecommendationPayload(result, products)
-        if (payload) onRecommendationReady(payload)
-    }, [result, products, onRecommendationReady])
+        if (payload) onRecommendationReadyRef.current?.(payload)
+    }, [result, products])
 
     const getElementLabel = key => t(`elements.${key}`)
 
@@ -372,7 +377,7 @@ export default function FiveElements({
                                             <small>
                                                 {t('catalog.elementBadge', { el: elLabel })} · {product.diameterMm}mm
                                             </small>
-                                            <strong>¥{Number(product.price || 0).toFixed(2)}</strong>
+                                            <strong>${Number(product.price || 0).toFixed(2)}</strong>
                                             <button type="button" onClick={() => onUseProduct(product)}>
                                                 {t('five.btnUseInDiy')}
                                             </button>

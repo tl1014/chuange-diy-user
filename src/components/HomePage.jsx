@@ -156,7 +156,7 @@ export default function HomePage({ onBuyFinishedProduct }) {
                 </div>
 
                 <div className="path-grid">
-                    <Link className="path-card" to="/academy/eastern">
+                    <a className="path-card" href="#academies">
                         <div className="path-image">
                             <img
                                 src="/images/bracelet-warm-tones.jpg"
@@ -176,7 +176,7 @@ export default function HomePage({ onBuyFinishedProduct }) {
                         <div className="path-bottom">
                             {t('motif.path1Cta')} <span>↗</span>
                         </div>
-                    </Link>
+                    </a>
 
                     <Link className="path-card" to="/diy">
                         <div className="path-image">
@@ -262,7 +262,7 @@ export default function HomePage({ onBuyFinishedProduct }) {
                                                 {t('home.btnViewProduct')}
                                             </Link>
                                         </div>
-                                        <strong>¥{Number(product.price || 0).toFixed(2)}</strong>
+                                        <strong>${Number(product.price || 0).toFixed(2)}</strong>
                                     </div>
                                 </article>
                             )
@@ -320,54 +320,6 @@ export default function HomePage({ onBuyFinishedProduct }) {
                             <span>{tile.title}</span>
                         </Link>
                     ))}
-                </div>
-            </section>
-
-            {/* The MOTIF Journal */}
-            <section className="journal section-shell">
-                <div className="journal-head">
-                    <div>
-                        <span className="motif-eyebrow">{t('motif.journalEyebrow')}</span>
-                        <h2>{t('motif.journalHeading')}</h2>
-                    </div>
-                    <p>{t('motif.journalDesc')}</p>
-                </div>
-                <div className="journal-grid">
-                    <Link className="journal-card" to="/academy/earth">
-                        <img
-                            src="/images/earth-mineral-crystal.jpg"
-                            alt={t('motif.journal1Title')}
-                            loading="lazy"
-                        />
-                        <span className="motif-eyebrow">{t('motif.journal1Tag')}</span>
-                        <h3>{t('motif.journal1Title')}</h3>
-                        <p>{t('motif.journal1Desc')}</p>
-                        <span className="under-link">{t('motif.readStory')} ↗</span>
-                    </Link>
-
-                    <Link className="journal-card" to="/academy/eastern">
-                        <img
-                            src="/images/eastern-architecture.jpg"
-                            alt={t('motif.journal2Title')}
-                            loading="lazy"
-                        />
-                        <span className="motif-eyebrow">{t('motif.journal2Tag')}</span>
-                        <h3>{t('motif.journal2Title')}</h3>
-                        <p>{t('motif.journal2Desc')}</p>
-                        <span className="under-link">{t('motif.readStory')} ↗</span>
-                    </Link>
-
-                    <Link className="journal-card" to="/diy">
-                        <img
-                            src="/images/bracelet-warm-tones.jpg"
-                            alt={t('motif.journal3Title')}
-                            loading="lazy"
-                        />
-                        <span className="motif-eyebrow">{t('motif.journal3Tag')}</span>
-                        <h3>{t('motif.journal3Title')}</h3>
-                        <p>{t('motif.journal3Desc')}</p>
-                        <span className="under-link">{t('motif.readStory')} ↗</span>
-                    </Link>
                 </div>
             </section>
 
