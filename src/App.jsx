@@ -736,12 +736,11 @@ export default function App() {
         <header className="site-header">
           <button
               type="button"
-              className="wordmark wordmark-svg-badge"
+              className="wordmark"
               aria-label="MOTIF home"
               onClick={() => handleNavTo('/')}
           >
-            <img src="/brand/motif-mark.svg" alt="" className="wordmark-svg-mark" />
-            <img src="/brand/motif-wordmark.svg" alt="MOTIF" className="wordmark-svg-text" />
+            MOTIF<span>®</span>
           </button>
 
           <button
@@ -1181,8 +1180,8 @@ export default function App() {
         <footer className="site-footer">
           <div className="footer-main">
             <div className="footer-brand">
-              <button type="button" className="footer-logo-badge" aria-label="MOTIF home" onClick={() => handleNavTo('/')}>
-                <img src="/brand/motif-logo.svg" alt="MOTIF" />
+              <button type="button" className="wordmark" aria-label="MOTIF home" onClick={() => handleNavTo('/')}>
+                MOTIF<span>®</span>
               </button>
               <p>
                 {t('motif.footerTagline1')}

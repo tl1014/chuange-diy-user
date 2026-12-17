@@ -81,13 +81,6 @@ export default function HomePage({ onBuyFinishedProduct }) {
         <div className="motif-page">
             {/* Editorial Hero Intro */}
             <section className="motif-intro section-shell">
-                <div className="intro-ornate-wrap">
-                    <img
-                        src="/brand/motif-ornate-logo.png"
-                        alt="MOTIF"
-                        className="intro-ornate-logo"
-                    />
-                </div>
                 <div className="intro-kicker">{t('motif.introKicker')}</div>
                 <div className="intro-main">
                     <h1>
@@ -421,11 +414,6 @@ export default function HomePage({ onBuyFinishedProduct }) {
                     />
                 </div>
                 <div className="closing-copy">
-                    <img
-                        src="/brand/motif-ornate-logo.png"
-                        alt="MOTIF"
-                        className="closing-ornate-logo"
-                    />
                     <span className="motif-eyebrow">{t('motif.closingEyebrow')}</span>
                     <h2>
                         {t('motif.closingHeading1')}
