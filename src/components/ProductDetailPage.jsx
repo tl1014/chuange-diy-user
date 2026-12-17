@@ -185,7 +185,7 @@ export default function ProductDetailPage({ onBuyFinishedProduct, onNotify }) {
             <section className="product-editorial">
                 <div className="product-editorial-image">
                     <img
-                        src={product.imageUrl || 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1400&q=85'}
+                        src={product.imageUrl || '/images/earth-mineral-crystal.jpg'}
                         alt={displayName}
                     />
                 </div>

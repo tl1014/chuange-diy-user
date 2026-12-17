@@ -5,9 +5,9 @@ export const ACADEMIES_DATA = {
         slug: 'eastern',
         index: '01',
         cardClass: 'academy-eastern',
-        hero: 'https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=2000&q=85',
-        editorialImage: 'https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1300&q=85',
-        diyImage: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=1500&q=85',
+        hero: '/images/eastern-architecture.jpg',
+        editorialImage: '/images/eastern-architecture.jpg',
+        diyImage: '/images/bracelet-warm-tones.jpg',
         en: {
             kicker: '01 / THE EAST',
             switchLabel: '01 EASTERN WISDOM',
@@ -30,9 +30,9 @@ export const ACADEMIES_DATA = {
             ],
             collectionIntro: 'A considered selection of natural materials and forms inspired by Eastern visual culture.',
             materials: [
-                ['Jade & green stones', 'https://images.unsplash.com/photo-1611085583191-a3b181a88401?auto=format&fit=crop&w=900&q=85'],
-                ['Warm earth tones', 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=900&q=85'],
-                ['Carved natural details', 'https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=900&q=85']
+                ['Jade & green stones', '/images/studio-jade-craft.jpg'],
+                ['Warm earth tones', '/images/bracelet-warm-tones.jpg'],
+                ['Carved natural details', '/images/eastern-jewelry-bottom.jpg']
             ],
             diyCopy: 'Begin with the colors, forms and material stories of Eastern Wisdom. Choose from a curated selection of stones and components, then shape a design that reflects your own interpretation.'
         },
@@ -58,9 +58,9 @@ export const ACADEMIES_DATA = {
             ],
             collectionIntro: '受东方器物与自然山水启发的精选天然材质与色彩组合。',
             materials: [
-                ['青玉与绿意晶石', 'https://images.unsplash.com/photo-1611085583191-a3b181a88401?auto=format&fit=crop&w=900&q=85'],
-                ['温润大地暖色调', 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=900&q=85'],
-                ['精雕天然配饰细节', 'https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=900&q=85']
+                ['青玉与绿意晶石', '/images/studio-jade-craft.jpg'],
+                ['温润大地暖色调', '/images/bracelet-warm-tones.jpg'],
+                ['精雕天然配饰细节', '/images/eastern-jewelry-bottom.jpg']
             ],
             diyCopy: '从东方智慧的色彩与材质故事出发，也可以先进行五行测算，再在 DIY 工坊亲手组合属于你的专属作品。'
         }
@@ -69,9 +69,9 @@ export const ACADEMIES_DATA = {
         slug: 'color',
         index: '02',
         cardClass: 'academy-color',
-        hero: 'https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=2000&q=85',
-        editorialImage: 'https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=1300&q=85',
-        diyImage: 'https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&w=1500&q=85',
+        hero: '/images/eastern-jewelry-bottom.jpg',
+        editorialImage: '/images/eastern-jewelry-bottom.jpg',
+        diyImage: '/images/color-necklace-bottom.jpg',
         en: {
             kicker: '02 / THE SPECTRUM',
             switchLabel: '02 ENERGY & COLOR',
@@ -94,9 +94,9 @@ export const ACADEMIES_DATA = {
             ],
             collectionIntro: 'Explore naturally varied stones and colors selected for their expressive range.',
             materials: [
-                ['Amethyst & violet tones', 'https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=900&q=85'],
-                ['Warm and rose hues', 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=900&q=85'],
-                ['Blue and clear stones', 'https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&w=900&q=85']
+                ['Amethyst & violet tones', '/images/eastern-jewelry-bottom.jpg'],
+                ['Warm and rose hues', '/images/bracelet-warm-tones.jpg'],
+                ['Blue and clear stones', '/images/color-necklace-bottom.jpg']
             ],
             diyCopy: 'Create with a palette that feels personal. Explore colorful natural stones, combine contrasting tones or build a subtle tonal design in the MOTIF Studio.'
         },
@@ -122,9 +122,9 @@ export const ACADEMIES_DATA = {
             ],
             collectionIntro: '甄选色彩层次丰富、自然通透的天然晶石材质。',
             materials: [
-                ['紫水晶与暮紫色系', 'https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=900&q=85'],
-                ['玫瑰粉与暖光色调', 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=900&q=85'],
-                ['清透海蓝与月光白', 'https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&w=900&q=85']
+                ['紫水晶与暮紫色系', '/images/eastern-jewelry-bottom.jpg'],
+                ['玫瑰粉与暖光色调', '/images/bracelet-warm-tones.jpg'],
+                ['清透海蓝与月光白', '/images/color-necklace-bottom.jpg']
             ],
             diyCopy: '挑选最贴合当下心境的色彩组合，进入 DIY 工坊亲手调配你的专属宝石色盘。'
         }
@@ -133,9 +133,9 @@ export const ACADEMIES_DATA = {
         slug: 'arcana',
         index: '03',
         cardClass: 'academy-arcana',
-        hero: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2000&q=85',
-        editorialImage: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1300&q=85',
-        diyImage: 'https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=1500&q=85',
+        hero: '/images/arcana-night-sky.jpg',
+        editorialImage: '/images/arcana-night-sky.jpg',
+        diyImage: '/images/eastern-jewelry-bottom.jpg',
         en: {
             kicker: '03 / THE CELESTIAL',
             switchLabel: '03 ARCANA & COSMOS',
@@ -158,9 +158,9 @@ export const ACADEMIES_DATA = {
             ],
             collectionIntro: 'A curated world of deep tones, mineral textures and celestial-inspired forms.',
             materials: [
-                ['Amethyst & dark minerals', 'https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=900&q=85'],
-                ['Silver-tone details', 'https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&w=900&q=85'],
-                ['Celestial color stories', 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=900&q=85']
+                ['Amethyst & dark minerals', '/images/eastern-jewelry-bottom.jpg'],
+                ['Silver-tone details', '/images/color-necklace-bottom.jpg'],
+                ['Celestial color stories', '/images/bracelet-warm-tones.jpg']
             ],
             diyCopy: 'Build a piece around a symbol, a story or a color found in the night sky inside the MOTIF Studio.'
         },
@@ -186,9 +186,9 @@ export const ACADEMIES_DATA = {
             ],
             collectionIntro: '深邃夜色、银灰光泽与星光质感的精选晶石组合。',
             materials: [
-                ['紫晶与深邃矿石', 'https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=900&q=85'],
-                ['冷冽银色与月光细节', 'https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&w=900&q=85'],
-                ['星空灵感色彩组合', 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=900&q=85']
+                ['紫晶与深邃矿石', '/images/eastern-jewelry-bottom.jpg'],
+                ['冷冽银色与月光细节', '/images/color-necklace-bottom.jpg'],
+                ['星空灵感色彩组合', '/images/bracelet-warm-tones.jpg']
             ],
             diyCopy: '围绕一个令你心动的星辰符号或夜空配色，在 DIY 工坊打造你的专属作品。'
         }
@@ -197,9 +197,9 @@ export const ACADEMIES_DATA = {
         slug: 'earth',
         index: '04',
         cardClass: 'academy-earth',
-        hero: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=2000&q=85',
-        editorialImage: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1300&q=85',
-        diyImage: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1500&q=85',
+        hero: '/images/earth-ocean-origin.jpg',
+        editorialImage: '/images/earth-mineral-crystal.jpg',
+        diyImage: '/images/earth-mineral-crystal.jpg',
         en: {
             kicker: '04 / THE ORIGIN',
             switchLabel: '04 EARTH & ORIGIN',
@@ -222,9 +222,9 @@ export const ACADEMIES_DATA = {
             ],
             collectionIntro: 'A natural selection of mineral colors, raw textures and crystal forms.',
             materials: [
-                ['Quartz & clear crystals', 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=85'],
-                ['Raw mineral textures', 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&q=85'],
-                ['Earth-toned stones', 'https://images.unsplash.com/photo-1611085583191-a3b181a88401?auto=format&fit=crop&w=900&q=85']
+                ['Quartz & clear crystals', '/images/earth-mineral-crystal.jpg'],
+                ['Raw mineral textures', '/images/arcana-night-sky.jpg'],
+                ['Earth-toned stones', '/images/studio-jade-craft.jpg']
             ],
             diyCopy: 'Let the natural material lead. Select stones for their individual color, pattern and texture inside the MOTIF Studio.'
         },
@@ -250,9 +250,9 @@ export const ACADEMIES_DATA = {
             ],
             collectionIntro: '展现原石色泽、清透晶体与大地肌理的精选材质。',
             materials: [
-                ['白水晶与清透晶簇', 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=85'],
-                ['原生矿物肌理', 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&q=85'],
-                ['大地原色玉石', 'https://images.unsplash.com/photo-1611085583191-a3b181a88401?auto=format&fit=crop&w=900&q=85']
+                ['白水晶与清透晶簇', '/images/earth-mineral-crystal.jpg'],
+                ['原生矿物肌理', '/images/arcana-night-sky.jpg'],
+                ['大地原色玉石', '/images/studio-jade-craft.jpg']
             ],
             diyCopy: '让天然材质引领你的设计，在 DIY 工坊挑选独具肌理与性格的珠饰。'
         }

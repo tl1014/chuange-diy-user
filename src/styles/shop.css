@@ -977,6 +977,8 @@ main {
     bottom: 22px;
     left: 50%;
     transform: translateX(-50%);
+    max-width: calc(100vw - 28px);
+    text-align: center;
     background: var(--walnut-deep);
     color: #fff;
     padding: 11px 20px;
@@ -1075,7 +1077,16 @@ textarea:focus-visible {
     }
 
     .main-category-nav {
-        gap: 20px;
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    .checkout-mask {
+        padding: 12px;
+    }
+
+    .checkout-panel {
+        padding: 20px 16px;
     }
 
     .products {

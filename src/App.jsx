@@ -740,6 +740,12 @@ export default function App() {
               aria-label="MOTIF home"
               onClick={() => handleNavTo('/')}
           >
+            <img
+                className="wordmark-emblem"
+                src="/brand/motif-mark.svg"
+                alt=""
+                aria-hidden="true"
+            />
             MOTIF<span>®</span>
           </button>
 
@@ -1180,8 +1186,17 @@ export default function App() {
         <footer className="site-footer">
           <div className="footer-main">
             <div className="footer-brand">
-              <button type="button" className="wordmark" aria-label="MOTIF home" onClick={() => handleNavTo('/')}>
-                MOTIF<span>®</span>
+              <button
+                  type="button"
+                  className="footer-logo-btn"
+                  aria-label="MOTIF home"
+                  onClick={() => handleNavTo('/')}
+              >
+                <img
+                    className="footer-svg-logo"
+                    src="/brand/motif-logo.svg"
+                    alt="MOTIF"
+                />
               </button>
               <p>
                 {t('motif.footerTagline1')}

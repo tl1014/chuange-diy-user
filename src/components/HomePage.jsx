@@ -2,29 +2,29 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import request from '../utils/request'
 import { API_ENDPOINTS } from '../config/api'
-import { ACADEMIES_DATA, ACADEMY_KEYS } from '../data/academies'
+import FourWorldsExplorer from './FourWorldsExplorer'
 import { useI18n } from '../i18n/I18nContext'
 
 const FALLBACK_COMMUNITY_TILES = [
     {
         id: 'sample-1',
         title: '01 / FOREST NOTES',
-        imageUrl: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=900&q=85'
+        imageUrl: '/images/bracelet-warm-tones.jpg'
     },
     {
         id: 'sample-2',
         title: '02 / MOONLIT PATH',
-        imageUrl: 'https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&w=900&q=85'
+        imageUrl: '/images/color-necklace-bottom.jpg'
     },
     {
         id: 'sample-3',
         title: '03 / COLOR STUDY',
-        imageUrl: 'https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=900&q=85'
+        imageUrl: '/images/eastern-jewelry-bottom.jpg'
     },
     {
         id: 'sample-4',
         title: '04 / EARTH WHISPER',
-        imageUrl: 'https://images.unsplash.com/photo-1611085583191-a3b181a88401?auto=format&fit=crop&w=900&q=85'
+        imageUrl: '/images/studio-jade-craft.jpg'
     }
 ]
 
@@ -108,47 +108,14 @@ export default function HomePage({ onBuyFinishedProduct }) {
                     <p>{t('motif.academiesDesc')}</p>
                 </div>
 
-                <div className="academy-grid">
-                    {ACADEMY_KEYS.map(key => {
-                        const item = ACADEMIES_DATA[key]
-                        const copy = item[lang] || item.en
-                        return (
-                            <Link
-                                key={key}
-                                className={`academy-card ${item.cardClass}`}
-                                to={`/academy/${key}`}
-                            >
-                                <img src={item.hero} alt={copy.plainTitle} loading="lazy" />
-                                <div className="academy-overlay" />
-                                <div className="academy-copy">
-                                    <span className="academy-number">{copy.kicker}</span>
-                                    <h3>
-                                        {copy.titleLines[0]}
-                                        <br />
-                                        {copy.titleLines[1]}
-                                    </h3>
-                                    <p>{copy.shortDesc}</p>
-                                    <span className="card-link">
-                                        {t('motif.enterAcademy')} <b>↗</b>
-                                    </span>
-                                </div>
-                                <span className="academy-index">{item.index}</span>
-                            </Link>
-                        )
-                    })}
-                </div>
-
-                <div className="academy-foot">
-                    <span>{t('motif.academyFootLeft')}</span>
-                    <span>{t('motif.academyFootRight')}</span>
-                </div>
+                <FourWorldsExplorer />
             </section>
 
             {/* MOTIF Studio Feature Split */}
             <section className="studio-feature" id="studio-feature">
                 <div className="studio-photo">
                     <img
-                        src="https://images.unsplash.com/photo-1611085583191-a3b181a88401?auto=format&fit=crop&w=1800&q=85"
+                        src="/images/studio-jade-craft.jpg"
                         alt="MOTIF Studio"
                         loading="lazy"
                     />
@@ -192,7 +159,7 @@ export default function HomePage({ onBuyFinishedProduct }) {
                     <Link className="path-card" to="/academy/eastern">
                         <div className="path-image">
                             <img
-                                src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=1000&q=85"
+                                src="/images/bracelet-warm-tones.jpg"
                                 alt={t('motif.path1Title')}
                                 loading="lazy"
                             />
@@ -214,7 +181,7 @@ export default function HomePage({ onBuyFinishedProduct }) {
                     <Link className="path-card" to="/diy">
                         <div className="path-image">
                             <img
-                                src="https://images.unsplash.com/photo-1611652022419-a9419f74343d?auto=format&fit=crop&w=1000&q=85"
+                                src="/images/color-necklace-bottom.jpg"
                                 alt={t('motif.path2Title')}
                                 loading="lazy"
                             />
@@ -308,7 +275,7 @@ export default function HomePage({ onBuyFinishedProduct }) {
             <section className="consultation section-shell" id="consultation">
                 <div className="consult-image">
                     <img
-                        src="https://images.unsplash.com/photo-1455390582262-044cacab277a?auto=format&fit=crop&w=1200&q=85"
+                        src="/images/editorial-studio-table.jpg"
                         alt={t('motif.consultHeading1')}
                         loading="lazy"
                     />
@@ -368,7 +335,7 @@ export default function HomePage({ onBuyFinishedProduct }) {
                 <div className="journal-grid">
                     <Link className="journal-card" to="/academy/earth">
                         <img
-                            src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1000&q=85"
+                            src="/images/earth-mineral-crystal.jpg"
                             alt={t('motif.journal1Title')}
                             loading="lazy"
                         />
@@ -380,7 +347,7 @@ export default function HomePage({ onBuyFinishedProduct }) {
 
                     <Link className="journal-card" to="/academy/eastern">
                         <img
-                            src="https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1000&q=85"
+                            src="/images/eastern-architecture.jpg"
                             alt={t('motif.journal2Title')}
                             loading="lazy"
                         />
@@ -392,7 +359,7 @@ export default function HomePage({ onBuyFinishedProduct }) {
 
                     <Link className="journal-card" to="/diy">
                         <img
-                            src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=1000&q=85"
+                            src="/images/bracelet-warm-tones.jpg"
                             alt={t('motif.journal3Title')}
                             loading="lazy"
                         />
@@ -408,7 +375,7 @@ export default function HomePage({ onBuyFinishedProduct }) {
             <section className="closing" id="story">
                 <div className="closing-image">
                     <img
-                        src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1800&q=85"
+                        src="/images/earth-mineral-crystal.jpg"
                         alt="MOTIF"
                         loading="lazy"
                     />

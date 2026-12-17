@@ -135,3 +135,21 @@
         transform: translateY(0);
     }
 }
+
+@media (max-width: 540px) {
+    .app-modal-mask {
+        padding: 12px;
+    }
+
+    .app-modal-panel {
+        padding: 20px 18px 18px;
+    }
+
+    .app-modal-actions {
+        flex-direction: column-reverse;
+    }
+
+    .app-modal-btn {
+        width: 100%;
+    }
+}
