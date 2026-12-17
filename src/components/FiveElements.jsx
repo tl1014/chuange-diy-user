@@ -37,6 +37,7 @@ export default function FiveElements({
     }))
     const [result, setResult] = useState(null)
     const [products, setProducts] = useState([])
+    const [selectedVariantMap, setSelectedVariantMap] = useState({})
     const [error, setError] = useState('')
     const [calculating, setCalculating] = useState(false)
     const [todayStr] = useState(() => formatLocalDateStr())
@@ -52,7 +53,7 @@ export default function FiveElements({
         let active = true
         request
             .get(API_ENDPOINTS.PRODUCTS, {
-                params: { productType: 'DIY_MATERIAL', elementTypes: targetKeysParam, page: 0, size: 12 }
+                params: { productType: 'DIY_MATERIAL', grouped: true, elementTypes: targetKeysParam, page: 0, size: 12 }
             })
             .then(res => {
                 if (!active) return
@@ -361,25 +362,62 @@ export default function FiveElements({
                         {recommendations.length ? (
                             <div className="recommend-products">
                                 {recommendations.map(product => {
+                                    const groupKey = product.groupCode || `id-${product.id}`
+                                    const variants = Array.isArray(product.variants) && product.variants.length > 0
+                                        ? product.variants
+                                        : [product]
+                                    const pickedId = selectedVariantMap[groupKey]
+                                    const activeVariant = variants.find(v => v.id === pickedId) || product
+                                    const activeOutOfStock = Number(activeVariant.stock ?? 0) <= 0
                                     const displayName =
-                                        lang === 'en' && product.nameEn ? product.nameEn : product.name
-                                    const elLabel = product.elementType
-                                        ? getElementLabel(product.elementType)
+                                        lang === 'en' && activeVariant.nameEn
+                                            ? activeVariant.nameEn
+                                            : activeVariant.name
+                                    const elLabel = activeVariant.elementType
+                                        ? getElementLabel(activeVariant.elementType)
                                         : ''
                                     return (
-                                        <article key={product.id} className="recommend-product">
-                                            {product.imageUrl ? (
-                                                <img src={product.imageUrl} alt={displayName} />
+                                        <article key={groupKey} className="recommend-product">
+                                            {activeVariant.imageUrl ? (
+                                                <img src={activeVariant.imageUrl} alt={displayName} />
                                             ) : (
                                                 <div className="recommend-placeholder">{elLabel || '•'}</div>
                                             )}
                                             <b>{displayName}</b>
+                                            {variants.length > 1 ? (
+                                                <div className="variant-size-row">
+                                                    {variants.map(v => {
+                                                        const out = Number(v.stock ?? 0) <= 0
+                                                        const isSel = v.id === activeVariant.id
+                                                        const label = v.diameterMm ? `${Number(v.diameterMm)}mm` : '—'
+                                                        return (
+                                                            <button
+                                                                key={v.id}
+                                                                type="button"
+                                                                disabled={out}
+                                                                className={`variant-pill${isSel ? ' active' : ''}${out ? ' sold-out' : ''}`}
+                                                                onClick={() =>
+                                                                    setSelectedVariantMap(prev => ({ ...prev, [groupKey]: v.id }))
+                                                                }
+                                                            >
+                                                                {label}
+                                                            </button>
+                                                        )
+                                                    })}
+                                                </div>
+                                            ) : null}
                                             <small>
-                                                {t('catalog.elementBadge', { el: elLabel })} · {product.diameterMm}mm
+                                                {t('catalog.elementBadge', { el: elLabel })} · {activeVariant.diameterMm}mm
                                             </small>
-                                            <strong>${Number(product.price || 0).toFixed(2)}</strong>
-                                            <button type="button" onClick={() => onUseProduct(product)}>
-                                                {t('five.btnUseInDiy')}
+                                            <strong>${Number(activeVariant.price || 0).toFixed(2)}</strong>
+                                            <button
+                                                type="button"
+                                                disabled={activeOutOfStock}
+                                                onClick={() => onUseProduct({ ...activeVariant, variants })}
+                                            >
+                                                {activeOutOfStock
+                                                    ? (lang === 'en' ? 'Sold Out' : '缺货')
+                                                    : t('five.btnUseInDiy')}
                                             </button>
                                         </article>
                                     )

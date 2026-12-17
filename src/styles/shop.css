@@ -1115,3 +1115,61 @@ textarea:focus-visible {
         grid-template-columns: 1fr;
     }
 }
+
+.variant-size-row,
+.toolbar-size-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 6px 0;
+}
+
+.toolbar-size-row {
+    margin: 0;
+    align-items: center;
+}
+
+.variant-pill {
+    border: 1px solid var(--border-warm);
+    background: var(--bg-surface);
+    color: var(--walnut-mid);
+    padding: 3px 7px;
+    font-size: 11px;
+    line-height: 1.25;
+    border-radius: 0;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.variant-pill:hover:not(:disabled) {
+    border-color: var(--walnut-deep);
+    color: var(--walnut-deep);
+}
+
+.variant-pill.active {
+    background: var(--walnut-deep);
+    border-color: var(--walnut-deep);
+    color: #fff;
+}
+
+.variant-pill.sold-out,
+.variant-pill:disabled {
+    background: #eceae4;
+    border-color: #d8d3c9;
+    color: #a6a095;
+    text-decoration: line-through;
+    cursor: not-allowed;
+    opacity: 0.72;
+}
+
+.photo.disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.buy button:disabled,
+.recommend-product button:disabled {
+    background: #c5bfb4;
+    color: #f6f4ef;
+    cursor: not-allowed;
+}

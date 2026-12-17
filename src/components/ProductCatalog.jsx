@@ -37,6 +37,7 @@ export default function ProductCatalog({
                                        }) {
     const { lang, t } = useI18n()
     const [failedImages, setFailedImages] = useState({})
+    const [selectedVariantMap, setSelectedVariantMap] = useState({})
     const resultsRef = useRef(null)
 
     const safeTotalPages = Math.max(1, Number(totalPages || 0))
@@ -189,36 +190,51 @@ export default function ProductCatalog({
                         ) : (
                             <div className="products">
                                 {products.map(product => {
-                                    const isError = !!failedImages[product.id]
+                                    const groupKey = product.groupCode || `id-${product.id}`
+                                    const variants = Array.isArray(product.variants) && product.variants.length > 0
+                                        ? product.variants
+                                        : [product]
+                                    const pickedId = selectedVariantMap[groupKey]
+                                    const activeVariant = variants.find(v => v.id === pickedId) || product
+                                    const activeOutOfStock = Number(activeVariant.stock ?? 0) <= 0
+                                    const allOutOfStock = variants.every(v => Number(v.stock ?? 0) <= 0)
+                                    const isError = !!failedImages[activeVariant.id]
                                     const displayName =
-                                        lang === 'en' && product.nameEn ? product.nameEn : product.name
-                                    const elLabel = product.elementType
-                                        ? t(`elements.${product.elementType}`)
+                                        lang === 'en' && activeVariant.nameEn
+                                            ? activeVariant.nameEn
+                                            : activeVariant.name
+                                    const elLabel = activeVariant.elementType
+                                        ? t(`elements.${activeVariant.elementType}`)
                                         : t('catalog.unclassified')
+                                    const handlePickAdd = () => {
+                                        if (activeOutOfStock || allOutOfStock) return
+                                        onAddProduct({ ...activeVariant, variants })
+                                    }
                                     return (
-                                        <article key={product.id}>
+                                        <article key={groupKey} className={allOutOfStock ? 'product-sold-out' : ''}>
                                             <div
-                                                className={`photo${isError ? ' image-error' : ''}`}
+                                                className={`photo${isError ? ' image-error' : ''}${activeOutOfStock ? ' disabled' : ''}`}
                                                 role="button"
-                                                tabIndex={0}
+                                                tabIndex={activeOutOfStock ? -1 : 0}
+                                                aria-disabled={activeOutOfStock}
                                                 aria-label={t('catalog.photoAddAria', { name: displayName })}
                                                 title={t('catalog.photoAddTitle', { name: displayName })}
-                                                onClick={() => onAddProduct(product)}
+                                                onClick={handlePickAdd}
                                                 onKeyDown={e => {
                                                     if (e.key === 'Enter' || e.key === ' ') {
                                                         e.preventDefault()
-                                                        onAddProduct(product)
+                                                        handlePickAdd()
                                                     }
                                                 }}
                                             >
-                                                {product.imageUrl && !isError ? (
+                                                {activeVariant.imageUrl && !isError ? (
                                                     <img
-                                                        src={product.imageUrl}
+                                                        src={activeVariant.imageUrl}
                                                         alt={displayName}
                                                         loading="lazy"
-                                                        onLoad={e => onProductImageLoad(product, e)}
+                                                        onLoad={e => onProductImageLoad(activeVariant, e)}
                                                         onError={() =>
-                                                            setFailedImages(prev => ({ ...prev, [product.id]: true }))
+                                                            setFailedImages(prev => ({ ...prev, [activeVariant.id]: true }))
                                                         }
                                                         draggable={false}
                                                     />
@@ -231,18 +247,45 @@ export default function ProductCatalog({
 
                                             <b className="product-name">{displayName}</b>
 
+                                            {variants.length > 1 ? (
+                                                <div className="variant-size-row" role="group" aria-label={lang === 'en' ? 'Size options' : '尺寸选择'}>
+                                                    {variants.map(v => {
+                                                        const out = Number(v.stock ?? 0) <= 0
+                                                        const isSel = v.id === activeVariant.id
+                                                        const label = v.diameterMm ? `${Number(v.diameterMm)}mm` : productSizeLabel(v, lang)
+                                                        return (
+                                                            <button
+                                                                key={v.id}
+                                                                type="button"
+                                                                disabled={out}
+                                                                className={`variant-pill${isSel ? ' active' : ''}${out ? ' sold-out' : ''}`}
+                                                                onClick={() =>
+                                                                    setSelectedVariantMap(prev => ({ ...prev, [groupKey]: v.id }))
+                                                                }
+                                                                title={out ? (lang === 'en' ? 'Out of stock' : '缺货') : `${label} · $${Number(v.price || 0).toFixed(2)}`}
+                                                            >
+                                                                {label}
+                                                            </button>
+                                                        )
+                                                    })}
+                                                </div>
+                                            ) : null}
+
                                             <small className="product-info">
-                                                {productSizeLabel(product, lang)} · {product.weight || 0}g
+                                                {productSizeLabel(activeVariant, lang)} · {activeVariant.weight || 0}g
                                             </small>
 
                                             <div className="buy">
-                                                <strong>${Number(product.price).toFixed(2)}</strong>
+                                                <strong>${Number(activeVariant.price).toFixed(2)}</strong>
                                                 <button
                                                     type="button"
-                                                    onClick={() => onAddProduct(product)}
+                                                    disabled={activeOutOfStock || allOutOfStock}
+                                                    onClick={handlePickAdd}
                                                     aria-label={t('catalog.addAria', { name: displayName })}
                                                 >
-                                                    {t('catalog.btnAdd')}
+                                                    {activeOutOfStock || allOutOfStock
+                                                        ? (lang === 'en' ? 'Sold Out' : '缺货')
+                                                        : t('catalog.btnAdd')}
                                                 </button>
                                             </div>
                                         </article>

@@ -1,17 +1,44 @@
-import { useEffect } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import request from '../utils/request'
+import { API_ENDPOINTS } from '../config/api'
 import { ACADEMIES_DATA, ACADEMY_KEYS } from '../data/academies'
 import { useI18n } from '../i18n/I18nContext'
 
-export default function AcademyPage() {
+export default function AcademyPage({ onBuyFinishedProduct }) {
     const { slug } = useParams()
+    const navigate = useNavigate()
     const { lang, t } = useI18n()
     const key = ACADEMY_KEYS.includes(slug) ? slug : 'eastern'
     const academy = ACADEMIES_DATA[key]
     const copy = academy[lang] || academy.en
+    const [editionsState, setEditionsState] = useState({ key: null, items: [] })
+    const editions = editionsState.key === key ? editionsState.items : []
+    const editionsLoading = editionsState.key !== key
 
     useEffect(() => {
         window.scrollTo({ top: 0, behavior: 'auto' })
+    }, [key])
+
+    useEffect(() => {
+        let active = true
+        request
+            .get(API_ENDPOINTS.PRODUCTS, {
+                params: { productType: 'FINISHED_PRODUCT', academyCode: key, page: 0, size: 12 }
+            })
+            .then(res => {
+                if (!active) return
+                setEditionsState({
+                    key,
+                    items: Array.isArray(res.data?.content) ? res.data.content : []
+                })
+            })
+            .catch(() => {
+                if (active) setEditionsState({ key, items: [] })
+            })
+        return () => {
+            active = false
+        }
     }, [key])
 
     return (
@@ -101,6 +128,74 @@ export default function AcademyPage() {
                         ))}
                     </div>
                 </div>
+            </section>
+
+            <section className="editions section-shell" id="academy-editions">
+                <div className="motif-section-heading">
+                    <div>
+                        <span className="motif-eyebrow">
+                            {lang === 'en' ? `${copy.plainTitle.toUpperCase()} · EDITIONS` : `${copy.plainTitle} · 学院臻品`}
+                        </span>
+                        <h2>{lang === 'en' ? 'Academy Editions' : '学院限定成品'}</h2>
+                    </div>
+                    <p>
+                        {lang === 'en'
+                            ? `Finished signature pieces curated for ${copy.plainTitle}.`
+                            : `专为「${copy.plainTitle}」打造的限定成品系列。`}
+                    </p>
+                </div>
+
+                {editionsLoading ? (
+                    <div className="editions-empty">{t('catalog.loading')}</div>
+                ) : !editions.length ? (
+                    <div className="editions-empty">{t('home.productsEmpty')}</div>
+                ) : (
+                    <div className="editions-grid">
+                        {editions.map(product => {
+                            const displayName = lang === 'en' && product.nameEn ? product.nameEn : product.name
+                            const outOfStock = Number(product.stock ?? 0) <= 0
+                            return (
+                                <article key={product.id} className="edition-card">
+                                    <button
+                                        type="button"
+                                        className="edition-image"
+                                        onClick={() => navigate(`/product/${product.id}`)}
+                                    >
+                                        {product.imageUrl ? (
+                                            <img src={product.imageUrl} alt={displayName} loading="lazy" />
+                                        ) : (
+                                            <span className="edition-placeholder">{copy.plainTitle}</span>
+                                        )}
+                                        <span className="edition-tag">{copy.plainTitle}</span>
+                                        {!outOfStock && (
+                                            <span
+                                                className="edition-quick-add"
+                                                onClick={e => {
+                                                    e.stopPropagation()
+                                                    onBuyFinishedProduct?.(product, 1)
+                                                }}
+                                            >
+                                                ＋ {t('motif.quickBuy')}
+                                            </span>
+                                        )}
+                                    </button>
+                                    <div className="edition-meta">
+                                        <div>
+                                            <h3>
+                                                <Link to={`/product/${product.id}`}>{displayName}</Link>
+                                            </h3>
+                                            <p>{product.description || copy.shortDesc}</p>
+                                            <Link className="product-view-link" to={`/product/${product.id}`}>
+                                                {t('home.btnViewProduct')}
+                                            </Link>
+                                        </div>
+                                        <strong>${Number(product.price || 0).toFixed(2)}</strong>
+                                    </div>
+                                </article>
+                            )
+                        })}
+                    </div>
+                )}
             </section>
 
             <section className="academy-collection section-shell" id="academy-collection">

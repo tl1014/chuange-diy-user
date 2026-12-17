@@ -147,6 +147,7 @@ export default function App() {
 
     const params = {
       productType: 'DIY_MATERIAL',
+      grouped: true,
       page: resolvedPage,
       size: CATALOG_PAGE_SIZE
     }
@@ -354,6 +355,10 @@ export default function App() {
       setMessage(t('messages.productIncomplete'))
       return
     }
+    if (Number(product.stock ?? 0) <= 0) {
+      setMessage(lang === 'en' ? 'This size is currently out of stock.' : '该尺寸暂时缺货')
+      return
+    }
     const length = productLengthMm(product)
     if (!Number.isFinite(length) || length <= 0) {
       setMessage(t('messages.productNoSize'))
@@ -409,6 +414,53 @@ export default function App() {
     setSelected(nextSelected)
     setPositions(organized.positions)
     setMessage(t('messages.addedSuccess', { name: displayName }))
+  }
+
+  function handleSwapItemVariant(index, nextVariant) {
+    const current = selected[index]
+    if (!current || !nextVariant || current.id === nextVariant.id) return
+    if (Number(nextVariant.stock ?? 0) <= 0) {
+      setMessage(lang === 'en' ? 'This size is currently out of stock.' : '该尺寸暂时缺货')
+      return
+    }
+    const replacement = {
+      ...nextVariant,
+      diyType: diyType(nextVariant),
+      key: current.key,
+      flipped: current.flipped,
+      variants: current.variants
+    }
+    const nextSelected = selected.map((item, i) => (i === index ? replacement : item))
+    const nextTotal = nextSelected.reduce((sum, p) => sum + productLengthMm(p), 0)
+    const maxDiyLengthMm = (Number(wristCm || 0) + 1) * 10
+    const maxDiyCm = Number(wristCm || 0) + 1
+    if (nextTotal > maxDiyLengthMm + 0.001) {
+      setMessage(t('messages.reachMaxLength', { cm: maxDiyCm.toFixed(1) }))
+      return
+    }
+    const rect = boardRef.current?.getBoundingClientRect()
+    const metrics = computeBoardMetrics({
+      size: rect ? { width: rect.width, height: rect.height } : null,
+      wristCm,
+      selected: nextSelected,
+      imageSizes
+    })
+    const organized = computeOrganizedPositions({
+      selected: nextSelected,
+      currentPositions: positions,
+      wristCm,
+      imageSizes,
+      metrics,
+      t
+    })
+    if (!organized.ok) {
+      setMessage(organized.message || t('messages.insufficientSpace'))
+      return
+    }
+    setSelected(nextSelected)
+    setPositions(organized.positions)
+    const sizeText = nextVariant.diameterMm ? `${Number(nextVariant.diameterMm)}mm` : ''
+    setMessage(lang === 'en' ? `Switched to ${sizeText}` : `已切换为 ${sizeText}`)
   }
 
   function handleWristChange(nextWrist) {
@@ -874,7 +926,10 @@ export default function App() {
               element={<HomePage onBuyFinishedProduct={handleBuyFinishedProduct} />}
           />
 
-          <Route path="/academy/:slug" element={<AcademyPage />} />
+          <Route
+              path="/academy/:slug"
+              element={<AcademyPage onBuyFinishedProduct={handleBuyFinishedProduct} />}
+          />
 
           <Route
               path="/product/:id"
@@ -935,6 +990,7 @@ export default function App() {
                       onOrganize={handleOrganize}
                       onClear={handleClear}
                       onFlipItem={handleFlipItem}
+                      onSwapItemVariant={handleSwapItemVariant}
                       onRemoveItem={handleRemoveItem}
                       onUpdatePositions={setPositions}
                       onProductImageLoad={handleProductImageLoad}

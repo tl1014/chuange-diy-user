@@ -26,6 +26,7 @@ export default function BraceletBoard({
                                           onOrganize,
                                           onClear,
                                           onFlipItem,
+                                          onSwapItemVariant,
                                           onRemoveItem,
                                           onUpdatePositions,
                                           onProductImageLoad,
@@ -33,7 +34,7 @@ export default function BraceletBoard({
                                           onOpenCheckout,
                                           onNotify
                                       }) {
-    const { t } = useI18n()
+    const { lang, t } = useI18n()
     const [draggingIndex, setDraggingIndex] = useState(null)
     const [activeItemIndex, setActiveItemIndex] = useState(null)
     const [showStats, setShowStats] = useState(false)
@@ -301,13 +302,34 @@ export default function BraceletBoard({
 
             {activeProduct && (
                 <div className="diy-item-toolbar">
-          <span>
-            {t('board.selectedPrefix')}
-              {activeProduct.name}
-              {diyType(activeProduct) === 'PENDANT' && (
-                  <small>{t('board.connectorSpec', { mm: activeProduct.diameterMm })}</small>
-              )}
-          </span>
+                    <span>
+                        {t('board.selectedPrefix')}
+                        {lang === 'en' && activeProduct.nameEn ? activeProduct.nameEn : activeProduct.name}
+                        {diyType(activeProduct) === 'PENDANT' && (
+                            <small>{t('board.connectorSpec', { mm: activeProduct.diameterMm })}</small>
+                        )}
+                    </span>
+                    {Array.isArray(activeProduct.variants) && activeProduct.variants.length > 1 && onSwapItemVariant && (
+                        <div className="toolbar-size-row" role="group" aria-label={lang === 'en' ? 'Switch bead size' : '切换珠子尺寸'}>
+                            {activeProduct.variants.map(v => {
+                                const out = Number(v.stock ?? 0) <= 0
+                                const isSel = v.id === activeProduct.id
+                                const label = v.diameterMm ? `${Number(v.diameterMm)}mm` : '—'
+                                return (
+                                    <button
+                                        key={v.id}
+                                        type="button"
+                                        disabled={out}
+                                        className={`variant-pill${isSel ? ' active' : ''}${out ? ' sold-out' : ''}`}
+                                        onClick={() => onSwapItemVariant(resolvedActiveIndex, v)}
+                                        title={out ? (lang === 'en' ? 'Out of stock' : '缺货') : `${label} · $${Number(v.price || 0).toFixed(2)}`}
+                                    >
+                                        {label}
+                                    </button>
+                                )
+                            })}
+                        </div>
+                    )}
                     <button type="button" onClick={() => onFlipItem(resolvedActiveIndex)}>
                         {t('board.btnFlip')}
                     </button>
